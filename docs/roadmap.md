@@ -1,26 +1,31 @@
 # Project roadmap
 
-1. Review and merge bootstrap documentation.
-2. Implement Basic A: scheduled refinement, start tracking, PR tracking. Test manual agent runs.
-3. Implement Basic B: runner, one active task, owner questions/resume, failure and timeout, result polling and PR creation.
-4. Advanced: independently check changed files and tests; isolate the agent and evaluate permissions. Choose other extensions only after the core loop works.
-5. Run at least five real tasks through the factory with issues and PRs. Record actual outcomes, interventions and test evidence.
-6. Write the max-five-page report and prepare the oral demo.
+| Milestone | Status |
+|---|---|
+| Repository foundation | Complete |
+| Basic A — Workflow 01: refinement | Implemented and manually tested; limitations documented |
+| Basic A — Workflow 02: start task | Next |
+| Basic A — Workflow 03: track PR | Planned |
+| Basic B — local runner, polling, questions and timeout | Planned |
+| Advanced — independent verification and isolated agent | Planned |
+| Five real issue-to-PR runs | Planned |
+| Max-five-page report and oral demo | Planned |
 
-## Proposed Barça News tasks (not yet created as issues)
+## Proposed Barça News tasks
 
-| Task | Dependency | Acceptance example |
+| Task | Dependency | Issue |
 |---|---|---|
-| Homepage layout | None | Responsive navigation and a news section |
-| Sample news cards | Homepage | Cards display title, summary and category from local sample data |
-| Article detail view | Cards | Clicking a card opens the matching article |
-| Category filtering | Cards | Transfers, matches and club news filters work |
-| Search | Cards | Case-insensitive title/summary search and empty-result state |
-| Optional favorites | Cards | Favorites persist locally after reload |
-| Optional combined filters | Search and categories | Search and category filters work together |
+| Homepage layout | None | [#2](https://github.com/Junes2003/barca-news-factory/issues/2) |
+| Sample news cards | Homepage | Proposed |
+| Article detail view | Cards | [#5](https://github.com/Junes2003/barca-news-factory/issues/5) |
+| Category filtering | Cards | Proposed |
+| Search | Cards | Proposed |
+| Optional favorites | Cards | Proposed |
 
-Keep the website modest; use fictional, clearly labeled sample content initially. No live API, paid service or database is assumed.
+Keep the website modest and use fictional sample content. No live API, paid service or database is assumed.
 
 ## Evaluation log
 
-Record per run: issue link, PR link, level (A/B/Advanced), duration, refinement questions, agent outcome, human interventions, verification evidence, final decision and lessons. Record failures honestly. The bootstrap itself does not count as a factory run.
+Record issue and PR links, factory level, duration, clarification questions, agent outcome, human interventions, verification evidence and final decision. Record failures honestly. Bootstrap and refinement-only tests do not count as completed factory runs.
+
+See [refinement evaluation](refinement-evaluation.md) for completed manual tests and remaining limitations.
