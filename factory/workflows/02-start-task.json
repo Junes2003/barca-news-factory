@@ -97,7 +97,7 @@
     {
       "parameters": {
         "method": "PATCH",
-        "url": "=https://api.github.com/repos/Junes2003/barca-news-factory/issues/{{ $json.number }}",
+        "url": "={{ $('Prepare Build Context').first().json.issue_url }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "sendBody": true,
@@ -108,7 +108,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1344,
+        2016,
         0
       ],
       "id": "06cb0d23-8d1f-4e14-818e-0861615fceb5",
@@ -167,6 +167,79 @@
       ],
       "id": "88b46da6-b30a-4a7a-b452-2e7db6d84d00",
       "name": "Select One Issue"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "head",
+              "value": "={{ 'Junes2003:issue-' + $json.number }}"
+            },
+            {
+              "name": "base",
+              "value": "main"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "f7031957-8d70-43da-99c1-f766eca64501",
+      "name": "Get Existing PR",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const issue = $('Select One Issue').first().json;\nconst prs = $input.all().map(item => item.json)\n  .filter(pr => pr.number && pr.head?.sha);\n\nif (prs.length > 1) {\n  throw new Error('Multiple existing pull requests');\n}\n\nconst pr = prs[0];\n\nreturn [{\n  json: {\n    number: issue.number,\n    issue_url: issue.url,\n    existing_pr: pr?.number ?? null,\n    previous_sha: pr?.head?.sha ?? null,\n    revision: Boolean(pr)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "396d4a44-c0d7-45d5-bff5-9dcfe2e750e0",
+      "name": "Prepare Build Context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.issue_url + '/comments' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "body",
+              "value": "={{ '<!-- factory-build-context -->\\n' + JSON.stringify({ issue: $json.number, pr: $json.existing_pr, previous_sha: $json.previous_sha, revision: $json.revision }) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "19ddf926-9e5a-4f41-be9a-258d67798547",
+      "name": "Save Build Context"
     },
     {
       "parameters": {
@@ -234,7 +307,7 @@
     },
     {
       "parameters": {
-        "content": "## 5. Start opgaven\nOpdaterer status til Building.",
+        "content": "## 7. Start opgaven\nOpdaterer status til Building efter Build Context er gemt.",
         "height": 150,
         "width": 220,
         "color": 7
@@ -242,11 +315,43 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1280,
+        1920,
         -220
       ],
       "id": "cf020000-0000-4000-8000-000000000005",
       "name": "Sticky Note 5"
+    },
+    {
+      "parameters": {
+        "content": "## 5. Find eksisterende PR\nFinder åben PR for issue-N og klargør dens aktuelle commit-SHA. Nye opgaver har ingen tidligere SHA.",
+        "height": 150,
+        "width": 440,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1270,
+        -220
+      ],
+      "id": "22000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note 6"
+    },
+    {
+      "parameters": {
+        "content": "## 6. Gem Build Context\nGemmer PR-nummer, tidligere SHA og revision som teknisk kommentar før Building.",
+        "height": 150,
+        "width": 380,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1710,
+        160
+      ],
+      "id": "22000000-0000-4000-8000-000000000002",
+      "name": "Sticky Note 7"
     }
   ],
   "pinData": {},
@@ -307,6 +412,39 @@
       ]
     },
     "Select One Issue": {
+      "main": [
+        [
+          {
+            "node": "Get Existing PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing PR": {
+      "main": [
+        [
+          {
+            "node": "Prepare Build Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Build Context": {
+      "main": [
+        [
+          {
+            "node": "Save Build Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Build Context": {
       "main": [
         [
           {
