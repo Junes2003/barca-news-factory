@@ -7,7 +7,7 @@ An individual exam project: a human-controlled software factory that turns GitHu
 | Component | Status |
 |---|---|
 | 01 — Refine Task | Implemented; manually tested |
-| 02 — Start Task | Planned |
+| 02 — Start Task | Implemented; basic manual tests passed |
 | 03 — Track PR | Planned |
 | Basic B runner | Planned |
 | Advanced verification and isolation | Planned |
@@ -23,6 +23,7 @@ An individual exam project: a human-controlled software factory that turns GitHu
 | [factory/prompts/](factory/prompts/) | Specification template and actual AI prompts |
 | [docs/architecture.md](docs/architecture.md) | Factory architecture |
 | [docs/refinement-evaluation.md](docs/refinement-evaluation.md) | Refinement experiments, tests and limitations |
+| [docs/start-task-evaluation.md](docs/start-task-evaluation.md) | Start Task tests and limitations |
 | [docs/roadmap.md](docs/roadmap.md) | Project plan |
 
 ## How the factory works

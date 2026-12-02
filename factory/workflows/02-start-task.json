@@ -1,0 +1,225 @@
+{
+  "name": "02 - Start Task",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5cc1643e-d562-4dbc-89d1-bbac17605d74",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "labels",
+              "value": "Approved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        336,
+        0
+      ],
+      "id": "62cb14d3-5279-4dc5-9bc3-599363c57703",
+      "name": "Get Approved Issues"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f915de39-43cd-472e-be9e-5a15337eefde",
+              "leftValue": "={{ $json.user.login }}",
+              "rightValue": "Junes2003",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "404320c7-9961-482b-82e9-eaecce4facc5",
+              "leftValue": "={{ $json.pull_request === undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3b2a551b-52eb-4380-b799-98cd655c3366",
+      "name": "Check Issue Owner"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/Junes2003/barca-news-factory/issues/{{ $json.number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Building\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "06cb0d23-8d1f-4e14-818e-0861615fceb5",
+      "name": "Set Building"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Automatisk start\nStarter workflowet hvert andet minut, når det er aktiveret.",
+        "height": 310,
+        "width": 312,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -200
+      ],
+      "id": "d015ec02-0000-4000-8000-000000000001",
+      "name": "Sticky Note 1"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Hent godkendte opgaver\nHenter åbne GitHub-issues med label `Approved`.",
+        "height": 310,
+        "width": 312,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -200
+      ],
+      "id": "d015ec02-0000-4000-8000-000000000002",
+      "name": "Sticky Note 2"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Kontrollér ejeren\nTillader kun issues oprettet af Junes2003. Pull requests filtreres fra.",
+        "height": 310,
+        "width": 312,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -200
+      ],
+      "id": "d015ec02-0000-4000-8000-000000000003",
+      "name": "Sticky Note 3"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Start opgaven\nSkifter label fra `Approved` til `Building`. Coding agenten startes manuelt i Basic A.",
+        "height": 310,
+        "width": 312,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -200
+      ],
+      "id": "d015ec02-0000-4000-8000-000000000004",
+      "name": "Sticky Note 4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Issues": {
+      "main": [
+        [
+          {
+            "node": "Check Issue Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Issue Owner": {
+      "main": [
+        [
+          {
+            "node": "Set Building",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
