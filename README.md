@@ -7,7 +7,7 @@ An individual exam project: a human-controlled software factory that turns GitHu
 | Component | Status |
 |---|---|
 | 01 — Refine Task | Implemented; manually tested |
-| 02 — Start Task | Implemented; basic manual tests passed |
+| 02 — Start Task | Implemented; sequential single-task tests passed |
 | 03 — Track PR | Implemented; main manual tests passed |
 | Basic B runner | Planned |
 | Advanced verification and isolation | Planned |
