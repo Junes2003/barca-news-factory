@@ -202,7 +202,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1456,
+        1472,
         0
       ],
       "id": "5defc247-c632-4ff2-8132-f7b1aa39a624",
@@ -222,7 +222,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1648,
+        1664,
         -144
       ],
       "id": "9b57c5f3-ea03-4fbb-8abf-303cc8735f8f",
@@ -256,7 +256,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1632,
+        1648,
         112
       ],
       "id": "e713f6cd-8983-4137-863d-bf89e04b3171",
@@ -265,7 +265,7 @@
     {
       "parameters": {
         "method": "PATCH",
-        "url": "={{ $('Get Linked Issue').item.json.url }}",
+        "url": "={{ $json.issue_url }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "sendBody": true,
@@ -276,8 +276,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1808,
-        0
+        2176,
+        32
       ],
       "id": "61435b88-7eaf-4c44-b482-1f94cf1c8250",
       "name": "Set Your QA"
@@ -367,6 +367,58 @@
     },
     {
       "parameters": {
+        "url": "={{ $('Get Linked Issue').item.json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1824,
+        32
+      ],
+      "id": "655d62d4-1963-40f6-8ee6-d45114556384",
+      "name": "Get Build Context",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const marker = '<!-- factory-build-context -->';\nconst groups = new Map();\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const comment = items[i].json;\n  const pr = $('Get PR Details').itemMatching(i).json;\n  const issue = $('Get Linked Issue').itemMatching(i).json;\n\n  if (!groups.has(pr.number)) {\n    groups.set(pr.number, {\n      pr,\n      issue,\n      comments: []\n    });\n  }\n\n  if (\n    comment.user?.login === 'Junes2003' &&\n    comment.body?.startsWith(marker)\n  ) {\n    groups.get(pr.number).comments.push(comment);\n  }\n}\n\nconst results = [];\n\nfor (const { pr, issue, comments } of groups.values()) {\n  comments.sort((a, b) =>\n    b.created_at.localeCompare(a.created_at) ||\n    b.id - a.id\n  );\n\n  if (!comments.length) continue;\n\n  const context = JSON.parse(\n    comments[0].body.slice(marker.length).trim()\n  );\n\n  if (context.issue !== issue.number) continue;\n\n  if (context.revision) {\n    if (context.pr !== pr.number) continue;\n    if (!context.previous_sha) continue;\n    if (context.previous_sha === pr.head.sha) continue;\n  }\n\n  results.push({\n    json: {\n      issue_url: issue.url,\n      pr_number: pr.number,\n      current_sha: pr.head.sha\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        32
+      ],
+      "id": "29f2444a-40e9-4695-a896-85bceb556fbd",
+      "name": "Compare Commit SHA"
+    },
+    {
+      "parameters": {
         "content": "## 1. Automatisk start\nKører hvert andet minut i Europe/Copenhagen.",
         "height": 130,
         "width": 230,
@@ -431,7 +483,7 @@
     },
     {
       "parameters": {
-        "content": "## 5. Opdatér status\nMerged PR → Done. Åben PR med Building → Your QA. Ingen automatisk merge.",
+        "content": "## 5. Opdatér status\nMerged PR → Done. Åben PR med Building går videre til SHA-kontrol. Ingen automatisk merge.",
         "height": 150,
         "width": 740,
         "color": 5
@@ -444,6 +496,22 @@
       ],
       "id": "cf030000-0000-4000-8000-000000000005",
       "name": "Sticky Note 5"
+    },
+    {
+      "parameters": {
+        "content": "## 6. Kontrollér Build Context og SHA\nHenter kommentarhistorik med pagination. Ny opgave kan gå til Your QA; rettelsesrunde kræver ændret SHA. Manglende kontekst stopper QA-overgangen.",
+        "height": 150,
+        "width": 570,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1790,
+        190
+      ],
+      "id": "33000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note 6"
     }
   ],
   "pinData": {},
@@ -552,7 +620,7 @@
       "main": [
         [
           {
-            "node": "Set Your QA",
+            "node": "Get Build Context",
             "type": "main",
             "index": 0
           }
@@ -575,6 +643,28 @@
         [
           {
             "node": "Set Closed Issue Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Build Context": {
+      "main": [
+        [
+          {
+            "node": "Compare Commit SHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Commit SHA": {
+      "main": [
+        [
+          {
+            "node": "Set Your QA",
             "type": "main",
             "index": 0
           }
