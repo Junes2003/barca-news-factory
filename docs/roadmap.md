@@ -4,7 +4,7 @@
 |---|---|
 | Repository foundation | Complete |
 | Basic A — Workflow 01: refinement | Implemented and manually tested; limitations documented |
-| Basic A — Workflow 02: start task | Implemented; manual agent handoff demonstrated; single-task guard pending |
+| Basic A — Workflow 02: start task | Implemented; manual agent handoff demonstrated; sequential single-task guard tested; concurrency and pagination pending |
 | Basic A — Workflow 03: track PR | Implemented; main manual tests passed; remaining checks documented |
 | Basic B — local runner, polling, questions and timeout | Planned |
 | Advanced — independent verification and isolated agent | Planned |

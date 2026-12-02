@@ -3,7 +3,7 @@
 | Workflow | Purpose |
 |---|---|
 | [01-refine-task.json](01-refine-task.json) | Initial refinement, owner clarifications and AI error recovery |
-| [02-start-task.json](02-start-task.json) | Approved issue filtering and Building transition |
+| [02-start-task.json](02-start-task.json) | Active-task guard, approved issue filtering and Building transition |
 | [03-track-pr.json](03-track-pr.json) | Track open and merged PRs and closed issues |
 
 ## Import and configure
@@ -51,12 +51,15 @@ See [evaluation and limitations](../../docs/refinement-evaluation.md) before act
 
 ```mermaid
 flowchart LR
-    T[Schedule Trigger] --> G[Get Approved Issues]
+    T[Schedule Trigger] --> A[Get Active Issues]
+    A --> C[Check Active Tasks]
+    C -->|No active task| G[Get Approved Issues]
     G --> F[Check Issue Owner]
-    F --> B[Set Building]
+    F --> L[Select One Issue]
+    L --> B[Set Building]
 ```
 
-The export includes four Danish sticky notes. Only approved, owner-created issues (not PRs) proceed to Building. Basic A requires manual coding-agent handoff. See [Start Task evaluation](../../docs/start-task-evaluation.md) for the manual tests and limitations.
+The export includes seven operational nodes and five Danish sticky notes. Only one approved, owner-created issue (not a PR) proceeds to Building per run, provided no open owner task is Building, Waiting for you or Stuck. Sequential tests passed; pagination and concurrent execution safety remain unresolved. Basic A requires manual coding-agent handoff. See [Start Task evaluation](../../docs/start-task-evaluation.md) for the manual tests and limitations.
 
 ## Workflow 03
 
