@@ -18,5 +18,15 @@ window.articles = {
     'Every supporter has a routine. It might be the same breakfast, the same meeting place or a scarf that has travelled to every match for years. These habits give the day its shape before the teams even step onto the pitch.',
     'Some rituals are shared across generations. A parent teaches a child the words to an old song; friends take the long route because it passes their favourite café. The details are simple, but they turn a fixture into a day that feels like yours.',
     'And when plans change, the ritual adapts. A match watched from home still calls for the familiar shirt and a message to the group chat. Wherever supporters gather, they bring a little piece of home with them.'
+  ]},
+  fictionalMidfielder: { category: 'FICTIONAL TRANSFERS', author: 'TRANSFER STORY DESK', readTime: '4 MIN READ', title: 'Fictional transfer story: Mateo Soler’s imagined midfield move', summary: 'This fictional sample imagines made-up midfielder Mateo Soler joining Barça; the player and transfer scenario are invented and do not describe a real negotiation.', paragraphs: [
+    'This is a fictional transfer story. Mateo Soler is an invented player, and the move described here is not a real report or negotiation.',
+    'In this imagined version of the summer window, Soler arrives with a reputation for quick turns, careful passing and a habit of finding space between the lines. Supporters in the story debate how his calm style might fit the team’s midfield.',
+    'The scenario is a creative exercise about the kind of qualities fans enjoy discussing during a transfer window. No real club activity or player interest is being reported.'
+  ]},
+  fictionalWinger: { category: 'FICTIONAL TRANSFERS', author: 'TRANSFER STORY DESK', readTime: '4 MIN READ', title: 'Fictional transfer story: a new wide role for Júlia Vela', summary: 'A made-up transfer tale imagines fictional winger Júlia Vela in blaugrana colours; neither the player nor the move is real.', paragraphs: [
+    'This is a fictional sample transfer story. Júlia Vela is an invented footballer, and the imagined move below does not refer to a real player or transfer discussion.',
+    'In this made-up summer window, Vela is pictured as a direct winger who likes to take on a defender and create chances from the touchline. The fictional story follows fans imagining how that profile might bring a different rhythm to the attack.',
+    'There are no real negotiations behind this scenario. It is an invented fan story, written for the enjoyment of transfer talk and Barça football.'
   ]}
 };
