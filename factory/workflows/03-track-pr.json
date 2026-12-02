@@ -1,0 +1,596 @@
+{
+  "name": "03 - Track PR",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "64590366-b985-4e8b-91d8-2fece8fe777a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/pulls",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "all"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1cb80d34-548b-494a-9c7d-26ffc683004c",
+      "name": "Get Pull Requests"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cc2465e2-f109-438b-bef0-e0ac6e4ae85b",
+              "leftValue": "={{ /^issue-[1-9][0-9]*$/.test($json.head.ref) && $json.head.repo?.full_name === 'Junes2003/barca-news-factory' && $json.base.ref === 'main' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "89cc2615-d660-4f83-a963-174f75aa3c7b",
+      "name": "Filter Factory PRs"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5ab93af-3a6c-4ac2-a38f-406dd5b747cf",
+              "name": "issue_number",
+              "value": "={{ Number($json.head.ref.split('-')[1]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "24e77223-a104-47e1-ad6b-748160649307",
+      "name": "Extract Issue Number"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/Junes2003/barca-news-factory/issues/{{ $json.issue_number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "49e70c27-94b8-489b-a2ab-fe3094affa5e",
+      "name": "Get Linked Issue"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "19623a00-3d4a-4b94-924f-6e88d7c5ae35",
+              "leftValue": "={{ $json.user.login === 'Junes2003' && $json.pull_request === undefined && $json.labels.some(label => ['Building', 'Your QA'].includes(label.name)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "85f5a670-25db-48a2-8cf2-2ad543860641",
+      "name": "Check Linked Issue"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Extract Issue Number').item.json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "1769d146-0db6-48b6-884d-bcbb2c1bcd28",
+      "name": "Get PR Details"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ca680f85-8d0f-4c02-bdbc-6061d41aa8ca",
+              "leftValue": "={{ $json.merged === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "5defc247-c632-4ff2-8132-f7b1aa39a624",
+      "name": "Check If Merged"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Get Linked Issue').item.json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Done\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1648,
+        -144
+      ],
+      "id": "9b57c5f3-ea03-4fbb-8abf-303cc8735f8f",
+      "name": "Set Done"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1b3a2dca-5b49-4b99-b5ad-b963e902e6fb",
+              "leftValue": "={{ $json.state === 'open' && $('Get Linked Issue').item.json.labels.some(label => label.name === 'Building') && $('Get Linked Issue').item.json.state === 'open' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1632,
+        112
+      ],
+      "id": "e713f6cd-8983-4137-863d-bf89e04b3171",
+      "name": "Check If Open"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Get Linked Issue').item.json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Your QA\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "61435b88-7eaf-4c44-b482-1f94cf1c8250",
+      "name": "Set Your QA"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "closed"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        -224
+      ],
+      "id": "d9447164-1298-4e46-8df2-edc347a9671f",
+      "name": "Get Closed Issues"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "76786754-44ca-4197-908c-7afdfbde10d3",
+              "leftValue": "={{ $json.user.login === 'Junes2003' && $json.pull_request === undefined && $json.labels.some(label => ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA'].includes(label.name)) && !$json.labels.some(label => label.name === 'Done') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -224
+      ],
+      "id": "af8c4a4d-ec01-4d84-91df-c76d474b968e",
+      "name": "Filter Closed Issues"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Done\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        640,
+        -224
+      ],
+      "id": "f24a9e1a-348b-41b7-bae8-aa1ad95b1a74",
+      "name": "Set Closed Issue Done"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Automatisk start\nKører hvert andet minut i Europe/Copenhagen.",
+        "height": 130,
+        "width": 230,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        160
+      ],
+      "id": "cf030000-0000-4000-8000-000000000001",
+      "name": "Sticky Note 1"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Lukkede issues\nHenter ejerens lukkede factory-issues uden Done og markerer dem som Done.",
+        "height": 150,
+        "width": 720,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -420
+      ],
+      "id": "cf030000-0000-4000-8000-000000000002",
+      "name": "Sticky Note 2"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Find factory-PR\nFiltrerer på issue-N, samme repository og main.",
+        "height": 140,
+        "width": 610,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        170,
+        160
+      ],
+      "id": "cf030000-0000-4000-8000-000000000003",
+      "name": "Sticky Note 3"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Kontrollér issue\nFinder det tilhørende issue og kontrollerer ejer samt Building/Your QA.",
+        "height": 150,
+        "width": 360,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        850,
+        160
+      ],
+      "id": "cf030000-0000-4000-8000-000000000004",
+      "name": "Sticky Note 4"
+    },
+    {
+      "parameters": {
+        "content": "## 5. Opdatér status\nMerged PR → Done. Åben PR med Building → Your QA. Ingen automatisk merge.",
+        "height": 150,
+        "width": 740,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1210,
+        -420
+      ],
+      "id": "cf030000-0000-4000-8000-000000000005",
+      "name": "Sticky Note 5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Pull Requests",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Closed Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pull Requests": {
+      "main": [
+        [
+          {
+            "node": "Filter Factory PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Factory PRs": {
+      "main": [
+        [
+          {
+            "node": "Extract Issue Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Issue Number": {
+      "main": [
+        [
+          {
+            "node": "Get Linked Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Linked Issue": {
+      "main": [
+        [
+          {
+            "node": "Check Linked Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Linked Issue": {
+      "main": [
+        [
+          {
+            "node": "Get PR Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PR Details": {
+      "main": [
+        [
+          {
+            "node": "Check If Merged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Merged": {
+      "main": [
+        [
+          {
+            "node": "Set Done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check If Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Open": {
+      "main": [
+        [
+          {
+            "node": "Set Your QA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Closed Issues": {
+      "main": [
+        [
+          {
+            "node": "Filter Closed Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Closed Issues": {
+      "main": [
+        [
+          {
+            "node": "Set Closed Issue Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Copenhagen",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
