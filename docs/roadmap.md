@@ -4,8 +4,8 @@
 |---|---|
 | Repository foundation | Complete |
 | Basic A — Workflow 01: refinement | Implemented and manually tested; limitations documented |
-| Basic A — Workflow 02: start task | Next |
-| Basic A — Workflow 03: track PR | Planned |
+| Basic A — Workflow 02: start task | Implemented and manually tested; agent handoff pending |
+| Basic A — Workflow 03: track PR | Next |
 | Basic B — local runner, polling, questions and timeout | Planned |
 | Advanced — independent verification and isolated agent | Planned |
 | Five real issue-to-PR runs | Planned |
