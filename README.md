@@ -8,10 +8,10 @@ An individual exam project: a human-controlled software factory that turns GitHu
 |---|---|
 | 01 — Refine Task | Implemented; manually tested |
 | 02 — Start Task | Implemented; basic manual tests passed |
-| 03 — Track PR | Planned |
+| 03 — Track PR | Implemented; main manual tests passed |
 | Basic B runner | Planned |
 | Advanced verification and isolation | Planned |
-| Five completed issue-to-PR runs | Not yet demonstrated |
+| Five completed issue-to-PR runs | 2 of 5 completed (Basic A) |
 
 ## Repository guide
 
@@ -24,13 +24,14 @@ An individual exam project: a human-controlled software factory that turns GitHu
 | [docs/architecture.md](docs/architecture.md) | Factory architecture |
 | [docs/refinement-evaluation.md](docs/refinement-evaluation.md) | Refinement experiments, tests and limitations |
 | [docs/start-task-evaluation.md](docs/start-task-evaluation.md) | Start Task tests and limitations |
+| [docs/track-pr-evaluation.md](docs/track-pr-evaluation.md) | Track PR tests and first two app runs |
 | [docs/roadmap.md](docs/roadmap.md) | Project plan |
 
 ## How the factory works
 
 Ideas → Refining → Ready for approval → Approved → Building → Your QA → Done.
 
-Only the owner approves tasks and merges pull requests. The planned coding agent works on branch `issue-N`. Waiting for you and Stuck handle questions and failures during building.
+Only the owner approves tasks and merges pull requests. The manually started coding agent works on branch `issue-N`. Waiting for you and Stuck handle questions and failures during building.
 
 ## Getting started
 
