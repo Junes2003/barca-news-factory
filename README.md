@@ -1,23 +1,38 @@
 # Barça News Factory
 
-An individual exam project: a human-controlled software factory that transforms GitHub issues into reviewed pull requests. Barça News is an unofficial FC Barcelona fan-news website used to evaluate the factory, not the factory itself.
+An individual exam project: a human-controlled software factory that turns GitHub issues into reviewed pull requests. Barça News is an unofficial FC Barcelona fan-news website used to evaluate the factory.
 
-## Repository layout
+## Project status
 
-- `app/`: website built through the factory.
-- `factory/workflows/`: exported n8n workflow JSON files.
-- `factory/runner/`: local runner for Basic B.
-- `factory/prompts/`: task specification and AI refinement prompt.
-- `docs/`: architecture, evaluation and project plan.
+| Component | Status |
+|---|---|
+| 01 — Refine Task | Implemented; manually tested |
+| 02 — Start Task | Planned |
+| 03 — Track PR | Planned |
+| Basic B runner | Planned |
+| Advanced verification and isolation | Planned |
+| Five completed issue-to-PR runs | Not yet demonstrated |
 
-## Workflow
+## Repository guide
 
-Create an issue with Ideas → Refining → Ready for approval. The owner approves it. n8n moves it to Building; in Basic A the owner starts the coding agent manually, and in Basic B the runner starts it. The agent works on branch issue-N. Questions and failures are handled by the owner; completed work is reviewed via a pull request (Your QA → Done). No automatic merges.
+| Location | Purpose |
+|---|---|
+| [app/](app/) | Website built through the factory |
+| [factory/workflows/](factory/workflows/) | Importable n8n workflows and setup |
+| [factory/runner/](factory/runner/) | Future Basic B runner |
+| [factory/prompts/](factory/prompts/) | Specification template and actual AI prompts |
+| [docs/architecture.md](docs/architecture.md) | Factory architecture |
+| [docs/refinement-evaluation.md](docs/refinement-evaluation.md) | Refinement experiments, tests and limitations |
+| [docs/roadmap.md](docs/roadmap.md) | Project plan |
 
-See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), [specification template](factory/prompts/specification-template.md) and [refinement prompt](factory/prompts/refinement-prompt.md).
+## How the factory works
 
-## Current status
+Ideas → Refining → Ready for approval → Approved → Building → Your QA → Done.
 
-Bootstrap documentation only. The n8n workflows, runner, website and tests are not implemented yet. This bootstrap PR is not evidence of a completed factory run.
+Only the owner approves tasks and merges pull requests. The planned coding agent works on branch `issue-N`. Waiting for you and Stuck handle questions and failures during building.
 
-Never commit credentials, API keys or real .env files. Review all changes before merging. Use fictional sample news or properly licensed content during development.
+## Getting started
+
+Start with the [Workflow 01 setup guide](factory/workflows/README.md). The exported workflow is inactive by default. Configure your own GitHub and Ollama credentials in n8n before testing.
+
+Never commit credentials, API keys or real .env files. Use fictional sample news or properly licensed content. Refinement tests alone do not count as completed issue-to-PR runs.

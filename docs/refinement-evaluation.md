@@ -1,62 +1,45 @@
-# AI refinement evaluation — Issue #2
+# AI refinement evaluation
 
-**Date:** 25 November 2026  
+**Period:** 25 November – 2 December 2026  
 **Model:** Ollama (`llama3.2:latest`)  
-**Workflow:** `01 - Refine Task`  
-**Test case:** [Create Barça News homepage](https://github.com/Junes2003/barca-news-factory/issues/2)
+**Workflow:** [01 – Refine Task](../factory/workflows/01-refine-task.json)  
+**Cases:** [Issue #2 — Homepage](https://github.com/Junes2003/barca-news-factory/issues/2), [Issue #5 — Article details](https://github.com/Junes2003/barca-news-factory/issues/5)
 
-## 1. Initial refinement
+## 1. Prompt experiments
 
-The original issue requested a homepage with FC Barcelona colors, a navigation bar and a latest news section. The AI generated a specification using the seven-section template.
-
-| Test | Observed result |
-|---|---|
-| Before prompt adjustment | Assumed an existing CMS, database, logo and brand guidelines. Added a minimum of three articles without approval. |
-| After prompt adjustment | Removed the assumptions about existing infrastructure, proposed local sample data and retained the original homepage features. Some acceptance criteria remained vague, and the AI still asked about a logo. |
-
-The following instructions were appended to the initial refinement prompt:
-
-```text
-The project is currently being built from scratch.
-Do not assume that a CMS, database, framework, logo,
-API or existing functionality is available.
-Use simple local sample data where appropriate.
-Ask the owner if technical requirements are unclear.
-```
-
-The [second output](https://github.com/Junes2003/barca-news-factory/issues/2#issuecomment-7160463709) was posted to GitHub, and the issue moved to Ready for approval.
-
-## 2. Owner clarification and re-refinement
-
-The workflow was extended to retrieve comments and identify owner replies after the latest AI specification. The AI comment marker (`<!-- factory-ai -->`) distinguishes future specification comments from owner replies because both use the same GitHub account. The original unmarked comment was handled using its known ID.
-
-The [owner's clarification](https://github.com/Junes2003/barca-news-factory/issues/2#issuecomment-7161095003) specified HTML, CSS and JavaScript, local fictional news instead of a database or external API, blue and red colors, no required official logo, and mobile and desktop support.
-
-Manual testing confirmed that the reply detector returned no items before the clarification and one item afterward. The issue was moved back to Refining, and AI Re-Refinement received the original description and the owner's reply.
+The original homepage issue requested FC Barcelona colors, navigation and a latest news section.
 
 | Test | Observed result |
 |---|---|
-| First re-refinement | Included most clarifications but omitted HTML, CSS and JavaScript. Introduced an unrequested loading time under three seconds and article dates. Added a Status section and closing note. |
-| Second re-refinement | Included all explicit owner requirements and followed the requested seven-section structure. Still introduced a three-second loading target, at least three articles with images, example events/shop navigation and physical-device/virtual-machine testing. |
+| Initial refinement | Invented an existing CMS, database, logo and brand guidelines; added a minimum article count. |
+| Revised initial refinement | Project-from-scratch context removed the infrastructure assumptions and encouraged local sample data. Some criteria remained vague. |
+| First re-refinement | Included most owner clarifications but omitted HTML, CSS and JavaScript. Invented a three-second loading target and article dates. |
+| Revised re-refinement | Preserved the technology requirements and improved structure, but retained the loading target and introduced images, article count and other unrequested details. |
+| Clarification history test | Retained earlier technology, data, color, layout and testing requirements and added the new minimum of three articles. Some negative constraints were still imprecise. |
 
-The following instructions were appended to the re-refinement prompt between these two tests:
+The initial prompt was extended to prohibit assumptions about existing infrastructure. The re-refinement prompt was extended to preserve explicit requirements and avoid invented features or performance targets. The final version includes earlier and latest owner clarifications, with explicit precedence for newer requirements. See the [actual exported prompts](../factory/prompts/refinement-prompt.md); earlier experiments remain in Git history.
 
-```text
-Preserve every explicit requirement from the owner's clarification, including the chosen programming languages and technologies.
+Example evidence: [initial specification](https://github.com/Junes2003/barca-news-factory/issues/2#issuecomment-7160463709), [owner clarification](https://github.com/Junes2003/barca-news-factory/issues/2#issuecomment-7161095003), [updated specification](https://github.com/Junes2003/barca-news-factory/issues/2#issuecomment-7161454619).
 
-Do not introduce new performance targets, features, or technical requirements unless explicitly requested by the owner.
+## 2. Workflow tests
 
-Before returning the specification, check that every owner requirement is included.
+Manual tests were performed in n8n; the owner supplied execution screenshots, outputs and recovery confirmations.
 
-Return only the requested specification sections.
-```
+| Test | Observed outcome |
+|---|---|
+| New issue refinement | Specification posted and status changed to Ready for approval. |
+| Owner reply | New comment detected; issue returned to Refining, updated specification posted and status restored. |
+| No new owner reply | Execution stopped at Detect Owner Reply; no additional specification generated. |
+| Previous clarifications | A short new request for at least three articles retained earlier requirements. |
+| Re-refinement model failure | Invalid model name triggered retries and error output; reset node returned the issue to Ready for approval. Restoring the model allowed another successful run. |
+| Initial model failure | Invalid model name triggered retries and error output; reset node returned Issue #5 to Ideas. The owner reported successful operation after restoring the model. |
 
-## 3. Evaluation
+An earlier interrupted manual execution left an issue on Refining. Manual label recovery was needed. Model-error branches now handle caught AI failures, but do not recover from all interruptions.
 
-Providing project context reduced unsupported infrastructure assumptions. Explicit requirement-preservation instructions improved coverage and output structure, but did not eliminate invented requirements. For example, the three-second loading target appeared in both re-refinement outputs despite the second prompt explicitly prohibiting new performance targets.
+## 3. Evaluation and limitations
 
-The owner must therefore review and correct the specification before approval. AI output is a proposal, not authorization to expand the task.
+Prompt changes improved requirement coverage, but the model still introduced unsupported details. The latest history test contained an ambiguous negative article-count constraint despite adding the new minimum. Human review remains essential.
 
-These are qualitative observations from four manually tested outputs for one issue, not a controlled benchmark. The second re-refinement output has been generated but its publication and return to Ready for approval have not yet been verified. Scheduled operation, repeated clarification rounds, failure recovery and coding-agent implementation are not demonstrated by these tests.
+The AI marker distinguishes specification comments from human replies on the same account. The first unmarked specification is recognized by its known comment ID. The current workflow does not paginate GitHub results, explicitly exclude PRs, independently verify issue ownership in the reply branch, preserve unrelated labels, or recover all HTTP failures and process shutdowns. Concurrent and multi-issue processing, persistent failures and automatic scheduling require further validation.
 
-*The output descriptions above are summaries, not verbatim transcripts. The full initial outputs remain available in the document's earlier Git history.*
+These are qualitative manual tests, not a controlled benchmark. No completed coding-agent issue-to-PR run is claimed. The exported workflow has been statically checked and stripped of instance-specific credentials, but re-import has not been tested here.
