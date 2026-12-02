@@ -4,12 +4,12 @@
 |---|---|
 | [01-refine-task.json](01-refine-task.json) | Initial refinement, owner clarifications and AI error recovery |
 | [02-start-task.json](02-start-task.json) | Approved issue filtering and Building transition |
-| 03 — Track PR | Planned |
+| [03-track-pr.json](03-track-pr.json) | Track open and merged PRs and closed issues |
 
 ## Import and configure
 
 1. Import the JSON into n8n using Import from File.
-2. Select your own GitHub API credential in every HTTP Request node (issue read/write access for this repository).
+2. Select your own GitHub API credential in every HTTP Request node (issue read/write and pull request read access for this repository).
 3. For Workflow 01, select your Ollama credential in both model nodes. Ensure `llama3.2:latest` is available and reachable from n8n.
 4. Keep the workflow inactive during manual tests. It is configured to run every two minutes when enabled.
 
@@ -57,3 +57,24 @@ flowchart LR
 ```
 
 The export includes four Danish sticky notes. Only approved, owner-created issues (not PRs) proceed to Building. Basic A requires manual coding-agent handoff. See [Start Task evaluation](../../docs/start-task-evaluation.md) for the manual tests and limitations.
+
+## Workflow 03
+
+```mermaid
+flowchart TD
+    T[Schedule Trigger] --> P[Get Pull Requests]
+    P --> F[Filter Factory PRs]
+    F --> N[Extract Issue Number]
+    N --> I[Get Linked Issue]
+    I --> C[Check Linked Issue]
+    C --> D[Get PR Details]
+    D --> M{Check If Merged}
+    M -->|True| DONE[Set Done]
+    M -->|False| O{Check If Open}
+    O -->|True| QA[Set Your QA]
+    T --> G[Get Closed Issues]
+    G --> CF[Filter Closed Issues]
+    CF --> CD[Set Closed Issue Done]
+```
+
+The export contains 14 operational nodes and five Danish sticky notes. It does not merge PRs. See [Track PR evaluation](../../docs/track-pr-evaluation.md) for observed tests and limitations. Reconnect credentials and test the imported copy before activation.

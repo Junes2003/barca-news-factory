@@ -4,11 +4,11 @@
 |---|---|
 | Repository foundation | Complete |
 | Basic A — Workflow 01: refinement | Implemented and manually tested; limitations documented |
-| Basic A — Workflow 02: start task | Implemented and manually tested; agent handoff pending |
-| Basic A — Workflow 03: track PR | Next |
+| Basic A — Workflow 02: start task | Implemented; manual agent handoff demonstrated; single-task guard pending |
+| Basic A — Workflow 03: track PR | Implemented; main manual tests passed; remaining checks documented |
 | Basic B — local runner, polling, questions and timeout | Planned |
 | Advanced — independent verification and isolated agent | Planned |
-| Five real issue-to-PR runs | Planned |
+| Five real issue-to-PR runs | 2 of 5 completed |
 | Max-five-page report and oral demo | Planned |
 
 ## Proposed Barça News tasks
@@ -29,3 +29,5 @@ Keep the website modest and use fictional sample content. No live API, paid serv
 Record issue and PR links, factory level, duration, clarification questions, agent outcome, human interventions, verification evidence and final decision. Record failures honestly. Bootstrap and refinement-only tests do not count as completed factory runs.
 
 See [refinement evaluation](refinement-evaluation.md) for completed manual tests and remaining limitations.
+
+See [Track PR evaluation](track-pr-evaluation.md) for completed runs and remaining Basic A checks.
