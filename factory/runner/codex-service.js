@@ -50,6 +50,22 @@ function parseAgentResponse(stdout) {
   return response;
 }
 
+function createAgentEnvironment() {
+  const blockedVariables = [
+    'RUNNER_API_TOKEN',
+    'GITHUB_TOKEN',
+    'GH_TOKEN',
+    'GH_ENTERPRISE_TOKEN',
+    'GITHUB_ENTERPRISE_TOKEN'
+  ];
+
+  return Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => !blockedVariables.includes(key.toUpperCase())
+    )
+  );
+}
+
 function runCodex(
   prompt,
   repoPath,
@@ -93,7 +109,8 @@ function runCodex(
       {
         cwd: repoPath,
         windowsHide: true,
-        stdio: ['pipe', 'pipe', 'pipe']
+        stdio: ['pipe', 'pipe', 'pipe'],
+        env: createAgentEnvironment()
       }
     );
 
@@ -209,5 +226,6 @@ function runCodex(
 
 module.exports = {
   runCodex,
-  parseAgentResponse
+  parseAgentResponse,
+  createAgentEnvironment
 };

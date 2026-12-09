@@ -1,5 +1,7 @@
 const express = require('express');
 const path = require('node:path');
+const crypto = require('node:crypto');
+
 const { runCodex } = require('./codex-service');
 const { createOrReusePR } = require('./github-service');
 
@@ -14,6 +16,17 @@ const app = express();
 const PORT = 3001;
 const repoPath = path.resolve(__dirname, '../..');
 
+process.loadEnvFile(path.join(__dirname, '.env'));
+
+const RUNNER_API_TOKEN = process.env.RUNNER_API_TOKEN;
+
+if (
+  !RUNNER_API_TOKEN ||
+  !/^[a-f0-9]{64}$/i.test(RUNNER_API_TOKEN)
+) {
+  throw new Error('Invalid or missing RUNNER_API_TOKEN');
+}
+
 const TASK_TIMEOUT_MS = Number(
   process.env.TASK_TIMEOUT_MS || 30 * 60 * 1000
 );
@@ -25,6 +38,28 @@ if (
   throw new Error('Invalid TASK_TIMEOUT_MS');
 }
 
+function authenticate(req, res, next) {
+  const authorization = req.get('Authorization') || '';
+
+  const expected = Buffer.from(
+    `Bearer ${RUNNER_API_TOKEN}`
+  );
+
+  const received = Buffer.from(authorization);
+
+  if (
+    received.length !== expected.length ||
+    !crypto.timingSafeEqual(received, expected)
+  ) {
+    return res.status(401).json({
+      error: 'Unauthorized'
+    });
+  }
+
+  next();
+}
+
+app.use(authenticate);
 app.use(express.json({ limit: '100kb' }));
 
 let activeTask = null;
@@ -300,4 +335,6 @@ app.listen(PORT, '127.0.0.1', () => {
   console.log(
     'Task timeout:', TASK_TIMEOUT_MS, 'ms'
   );
+
+  console.log('API authentication enabled');
 });
