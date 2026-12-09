@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('node:path');
 const { runCodex } = require('./codex-service');
+const { createOrReusePR } = require('./github-service');
 
 const {
   runGit,
@@ -89,7 +90,7 @@ Return a structured response:
 
 If requirements are unclear, ask before modifying files.
 
-The runner handles Git operations.
+The runner handles Git and GitHub operations.
 `;
 
     const result = await runCodex(
@@ -186,6 +187,17 @@ The runner handles Git operations.
     );
 
     task.gitResult = gitResult;
+
+    console.log('Changes pushed:', gitResult);
+
+    const pullRequest = await createOrReusePR(
+      task,
+      repoPath
+    );
+
+    task.pullRequest = pullRequest;
+
+    console.log('Pull request:', pullRequest);
 
     await removeWorktree(
       workspace.worktreePath,
