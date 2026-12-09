@@ -2,6 +2,13 @@ const express = require('express');
 const path = require('node:path');
 const { runCodex } = require('./codex-service');
 
+const {
+  runGit,
+  prepareWorktree,
+  removeWorktree,
+  commitAndPush
+} = require('./git-service');
+
 const app = express();
 const PORT = 3001;
 const repoPath = path.resolve(__dirname, '../..');
@@ -20,20 +27,115 @@ app.get('/health', (req, res) => {
 });
 
 async function executeTask(task) {
+  let workspace = null;
+
   task.status = 'running';
 
   try {
-    const result = await runCodex(
-      task.specification,
+    workspace = await prepareWorktree(
+      task.issueNumber,
       repoPath
     );
 
-    task.status = result.success ? 'completed' : 'failed';
+    task.branch = workspace.branch;
+    task.worktreePath = workspace.worktreePath;
+
+    console.log('Worktree prepared:', workspace);
+
+    const initialSha = await runGit(
+      ['rev-parse', 'HEAD'],
+      workspace.worktreePath
+    );
+
+    const prompt = `
+You are the coding agent for Barca News Factory.
+
+Implement GitHub issue #${task.issueNumber}.
+
+Title:
+${task.title}
+
+Specification:
+${task.specification}
+
+Rules:
+- Only modify application files inside app/.
+- Do not modify factory workflows or existing tests.
+- Do not run git commit or git push.
+- Do not create branches or pull requests.
+- Do not merge anything.
+- Verify your implementation.
+- Report what you changed and which tests you ran.
+- If requirements are unclear, ask a question instead of guessing.
+
+The runner handles Git operations.
+`;
+
+    const result = await runCodex(
+      prompt,
+      workspace.worktreePath,
+      'workspace-write'
+    );
+
     task.result = result;
+
+    if (!result.success) {
+      throw new Error(
+        `Codex failed with exit code ${result.exitCode}`
+      );
+    }
+
+    const currentSha = await runGit(
+      ['rev-parse', 'HEAD'],
+      workspace.worktreePath
+    );
+
+    if (initialSha !== currentSha) {
+      throw new Error('Agent created unexpected commits');
+    }
+
+    const outsideChanges = await runGit(
+      [
+        'status',
+        '--porcelain',
+        '--untracked-files=all',
+        '--',
+        '.',
+        ':(exclude)app/**'
+      ],
+      workspace.worktreePath
+    );
+
+    if (outsideChanges) {
+      throw new Error(
+        'Unexpected changes outside app/'
+      );
+    }
+
+    const gitResult = await commitAndPush(
+      task.issueNumber,
+      workspace.worktreePath
+    );
+
+    task.gitResult = gitResult;
+
+    await removeWorktree(
+      workspace.worktreePath,
+      repoPath
+    );
+
+    task.status = 'completed';
 
   } catch (error) {
     task.status = 'failed';
     task.error = error.message;
+
+    if (workspace) {
+      console.error(
+        'Worktree retained for inspection:',
+        workspace.worktreePath
+      );
+    }
 
   } finally {
     task.finishedAt = new Date().toISOString();
@@ -46,7 +148,11 @@ async function executeTask(task) {
 }
 
 app.post('/tasks', (req, res) => {
-  const { issueNumber, title, specification } = req.body ?? {};
+  const {
+    issueNumber,
+    title,
+    specification
+  } = req.body ?? {};
 
   if (
     !Number.isSafeInteger(issueNumber) ||
@@ -103,5 +209,7 @@ app.get('/tasks/:id', (req, res) => {
 });
 
 app.listen(PORT, '127.0.0.1', () => {
-  console.log(`Runner listening on http://localhost:${PORT}`);
+  console.log(
+    `Runner listening on http://localhost:${PORT}`
+  );
 });

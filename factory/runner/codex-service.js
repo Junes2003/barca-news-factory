@@ -1,14 +1,26 @@
 const { spawn } = require('node:child_process');
 
-function runCodex(prompt, repoPath) {
+function runCodex(prompt, repoPath, sandbox = 'read-only') {
   return new Promise((resolve, reject) => {
+    const allowedSandboxes = [
+      'read-only',
+      'workspace-write'
+    ];
+
+    if (!allowedSandboxes.includes(sandbox)) {
+      return reject(new Error('Invalid sandbox mode'));
+    }
+
+    console.log('Codex workspace:', repoPath);
+    console.log('Codex sandbox:', sandbox);
+
     const child = spawn(
       'powershell.exe',
       [
         '-NoProfile',
         '-NonInteractive',
         '-Command',
-        'codex exec --sandbox read-only --json -'
+        `codex exec -C '${repoPath.replace(/'/g, "''")}' --sandbox ${sandbox} --json -`
       ],
       {
         cwd: repoPath,
