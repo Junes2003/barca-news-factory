@@ -1,5 +1,7 @@
-const { spawn } = require('node:child_process');
+const { spawn, execFile } = require('node:child_process');
 const path = require('node:path');
+
+const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000;
 
 function parseAgentResponse(stdout) {
   const events = stdout
@@ -48,7 +50,12 @@ function parseAgentResponse(stdout) {
   return response;
 }
 
-function runCodex(prompt, repoPath, sandbox = 'read-only') {
+function runCodex(
+  prompt,
+  repoPath,
+  sandbox = 'read-only',
+  timeoutMs = DEFAULT_TIMEOUT_MS
+) {
   return new Promise((resolve, reject) => {
     const allowedSandboxes = [
       'read-only',
@@ -57,6 +64,10 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
 
     if (!allowedSandboxes.includes(sandbox)) {
       return reject(new Error('Invalid sandbox mode'));
+    }
+
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) {
+      return reject(new Error('Invalid timeout'));
     }
 
     const schemaPath = path.join(
@@ -69,6 +80,7 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
 
     console.log('Codex workspace:', repoPath);
     console.log('Codex sandbox:', sandbox);
+    console.log('Codex timeout:', timeoutMs, 'ms');
 
     const child = spawn(
       'powershell.exe',
@@ -87,6 +99,9 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
 
     let stdout = '';
     let stderr = '';
+    let timedOut = false;
+    let processError = null;
+    let termination = Promise.resolve();
 
     child.stdout.on('data', data => {
       stdout += data.toString();
@@ -96,17 +111,71 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
       stderr += data.toString();
     });
 
-    child.stdin.on('error', reject);
-    child.on('error', reject);
+    const timer = setTimeout(() => {
+      timedOut = true;
 
-    child.on('close', code => {
-      if (code !== 0) {
+      console.error('Codex execution timed out');
+
+      termination = new Promise(finish => {
+        if (!child.pid) {
+          finish();
+          return;
+        }
+
+        execFile(
+          'taskkill.exe',
+          ['/PID', String(child.pid), '/T', '/F'],
+          { windowsHide: true },
+          error => {
+            if (error) {
+              processError =
+                `Process termination failed: ${error.message}`;
+
+              console.error(processError);
+            }
+
+            finish();
+          }
+        );
+      });
+    }, timeoutMs);
+
+    child.stdin.on('error', error => {
+      processError = error.message;
+    });
+
+    child.on('error', error => {
+      processError = error.message;
+    });
+
+    child.on('close', async code => {
+      clearTimeout(timer);
+
+      await termination;
+
+      if (timedOut) {
         return resolve({
           success: false,
+          timedOut: true,
           exitCode: code,
           stdout,
           stderr,
-          agentResponse: null
+          agentResponse: null,
+          error: processError ||
+            'Codex exceeded the execution timeout'
+        });
+      }
+
+      if (processError || code !== 0) {
+        return resolve({
+          success: false,
+          timedOut: false,
+          exitCode: code,
+          stdout,
+          stderr,
+          agentResponse: null,
+          error: processError ||
+            `Codex failed with exit code ${code}`
         });
       }
 
@@ -115,6 +184,7 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
 
         resolve({
           success: true,
+          timedOut: false,
           exitCode: code,
           stdout,
           stderr,
@@ -123,6 +193,7 @@ function runCodex(prompt, repoPath, sandbox = 'read-only') {
       } catch (error) {
         resolve({
           success: false,
+          timedOut: false,
           exitCode: code,
           stdout,
           stderr,

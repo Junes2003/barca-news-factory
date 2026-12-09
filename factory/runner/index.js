@@ -13,6 +13,17 @@ const app = express();
 const PORT = 3001;
 const repoPath = path.resolve(__dirname, '../..');
 
+const TASK_TIMEOUT_MS = Number(
+  process.env.TASK_TIMEOUT_MS || 30 * 60 * 1000
+);
+
+if (
+  !Number.isSafeInteger(TASK_TIMEOUT_MS) ||
+  TASK_TIMEOUT_MS <= 0
+) {
+  throw new Error('Invalid TASK_TIMEOUT_MS');
+}
+
 app.use(express.json({ limit: '100kb' }));
 
 let activeTask = null;
@@ -84,10 +95,19 @@ The runner handles Git operations.
     const result = await runCodex(
       prompt,
       workspace.worktreePath,
-      'workspace-write'
+      'workspace-write',
+      TASK_TIMEOUT_MS
     );
 
     task.result = result;
+
+    if (result.timedOut) {
+      task.timedOut = true;
+
+      throw new Error(
+        result.error || 'Codex execution timed out'
+      );
+    }
 
     if (!result.success) {
       throw new Error(
@@ -151,13 +171,9 @@ The runner handles Git operations.
     }
 
     if (agentResponse.status === 'stuck') {
-      task.status = 'stuck';
-      task.error = agentResponse.summary;
-      task.worktreeRetained = true;
-
-      console.error('Agent stuck:', task.error);
-
-      return;
+      throw new Error(
+        agentResponse.summary || 'Agent is stuck'
+      );
     }
 
     if (agentResponse.status !== 'done') {
@@ -179,7 +195,7 @@ The runner handles Git operations.
     task.status = 'completed';
 
   } catch (error) {
-    task.status = 'failed';
+    task.status = 'stuck';
     task.error = error.message;
 
     if (workspace) {
@@ -190,6 +206,8 @@ The runner handles Git operations.
         workspace.worktreePath
       );
     }
+
+    console.error('Task stuck:', task.error);
 
   } finally {
     task.finishedAt = new Date().toISOString();
@@ -265,5 +283,9 @@ app.get('/tasks/:id', (req, res) => {
 app.listen(PORT, '127.0.0.1', () => {
   console.log(
     `Runner listening on http://localhost:${PORT}`
+  );
+
+  console.log(
+    'Task timeout:', TASK_TIMEOUT_MS, 'ms'
   );
 });
