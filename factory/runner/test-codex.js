@@ -4,15 +4,38 @@ const { runCodex } = require('./codex-service');
 const repoPath = path.resolve(__dirname, '../..');
 
 async function test() {
+  const prompt = `
+This is a test of the structured response format.
+
+Do not modify any files.
+
+Return a response with:
+- status: question
+- summary: Structured response test
+- question: Which news categories should be displayed?
+- tests: an empty array
+`;
+
   const result = await runCodex(
-    'Reply with RUNNER_TEST_OK. Do not modify any files.',
-    repoPath
+    prompt,
+    repoPath,
+    'read-only'
   );
 
   console.log('Success:', result.success);
   console.log('Exit code:', result.exitCode);
-  console.log('Output:', result.stdout);
-  console.log('Warnings:', result.stderr);
+
+  console.log(
+    'Agent response:',
+    JSON.stringify(result.agentResponse, null, 2)
+  );
+
+  if (!result.success) {
+    console.error('Error:', result.error);
+    console.error('Output:', result.stdout);
+    console.error('Warnings:', result.stderr);
+    process.exitCode = 1;
+  }
 }
 
 test().catch(error => {

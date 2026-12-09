@@ -65,8 +65,18 @@ Rules:
 - Do not create branches or pull requests.
 - Do not merge anything.
 - Verify your implementation.
-- Report what you changed and which tests you ran.
-- If requirements are unclear, ask a question instead of guessing.
+
+Return a structured response:
+- Use "done" if the implementation is completed.
+- Use "question" if owner clarification is required.
+- Use "stuck" if you cannot complete the task.
+- Include a summary of your work.
+- Include your question when status is "question".
+- Otherwise use an empty question string.
+- List the tests you actually ran.
+- Never claim tests were run if they were not.
+
+If requirements are unclear, ask before modifying files.
 
 The runner handles Git operations.
 `;
@@ -81,9 +91,14 @@ The runner handles Git operations.
 
     if (!result.success) {
       throw new Error(
+        result.error ||
         `Codex failed with exit code ${result.exitCode}`
       );
     }
+
+    const agentResponse = result.agentResponse;
+
+    task.agentResponse = agentResponse;
 
     const currentSha = await runGit(
       ['rev-parse', 'HEAD'],
@@ -112,6 +127,43 @@ The runner handles Git operations.
       );
     }
 
+    if (agentResponse.status === 'question') {
+      task.status = 'waiting_for_you';
+      task.question = agentResponse.question;
+
+      console.log('Agent question:', task.question);
+
+      const changes = await runGit(
+        ['status', '--porcelain', '--untracked-files=all'],
+        workspace.worktreePath
+      );
+
+      if (!changes) {
+        await removeWorktree(
+          workspace.worktreePath,
+          repoPath
+        );
+      } else {
+        task.worktreeRetained = true;
+      }
+
+      return;
+    }
+
+    if (agentResponse.status === 'stuck') {
+      task.status = 'stuck';
+      task.error = agentResponse.summary;
+      task.worktreeRetained = true;
+
+      console.error('Agent stuck:', task.error);
+
+      return;
+    }
+
+    if (agentResponse.status !== 'done') {
+      throw new Error('Unexpected agent status');
+    }
+
     const gitResult = await commitAndPush(
       task.issueNumber,
       workspace.worktreePath
@@ -131,6 +183,8 @@ The runner handles Git operations.
     task.error = error.message;
 
     if (workspace) {
+      task.worktreeRetained = true;
+
       console.error(
         'Worktree retained for inspection:',
         workspace.worktreePath
