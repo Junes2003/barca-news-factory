@@ -7,6 +7,7 @@ const {
   removeWorktree,
   commitAndPush
 } = require('./git-service');
+const { captureBaseline, verifyChanges } = require('./verification-service');
 
 const repoPath = path.resolve(__dirname, '../..');
 
@@ -19,6 +20,7 @@ async function test() {
   );
 
   console.log('Worktree prepared:', workspace);
+  const baseline = await captureBaseline(workspace.worktreePath, issueNumber);
 
   const testFile = path.join(
     workspace.worktreePath,
@@ -34,9 +36,17 @@ async function test() {
 
   console.log('Test file created');
 
+  const verification = await verifyChanges({
+    issueNumber,
+    worktreePath: workspace.worktreePath,
+    baseline
+  });
+  if (!verification.passed) throw new Error(verification.violations.join('; '));
+
   const result = await commitAndPush(
     issueNumber,
-    workspace.worktreePath
+    workspace.worktreePath,
+    verification
   );
 
   console.log('Commit and push result:', result);

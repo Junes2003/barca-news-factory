@@ -1,6 +1,7 @@
 const { execFile } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs/promises');
+const { assertCurrentVerification, assertCurrentContentFingerprint } = require('./verification-service');
 
 const GIT_COMMAND_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -101,10 +102,12 @@ async function removeWorktree(worktreePath, repoPath) {
   );
 }
 
-async function commitAndPush(issueNumber, worktreePath) {
+async function commitAndPush(issueNumber, worktreePath, verification) {
   if (!Number.isSafeInteger(issueNumber) || issueNumber <= 0) {
     throw new Error('Invalid issue number');
   }
+
+  await assertCurrentVerification(verification, issueNumber, worktreePath);
 
   const branch = `issue-${issueNumber}`;
 
@@ -143,6 +146,12 @@ async function commitAndPush(issueNumber, worktreePath) {
   if (stagedFiles.split('\n').some(file => !file.startsWith('app/'))) {
     throw new Error('Unexpected staged files');
   }
+
+  await assertCurrentContentFingerprint(
+    verification,
+    worktreePath,
+    verification.changes
+  );
 
   await runGit(
     ['commit', '-m', `Implement issue #${issueNumber}`],

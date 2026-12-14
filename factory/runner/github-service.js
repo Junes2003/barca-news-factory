@@ -1,4 +1,5 @@
 const { execFile } = require('node:child_process');
+const { assertVerified } = require('./verification-service');
 
 const REPOSITORY = 'Junes2003/barca-news-factory';
 const GITHUB_COMMAND_TIMEOUT_MS = 30 * 1000;
@@ -77,6 +78,8 @@ async function createOrReusePR(task, repoPath) {
     throw new Error('Agent has not completed the task');
   }
 
+  assertVerified(task.verification, issueNumber, task.worktreePath);
+
   const branch = `issue-${issueNumber}`;
 
   const existingPR = await findExistingPR(
@@ -87,6 +90,9 @@ async function createOrReusePR(task, repoPath) {
   const tests = agentResponse.tests.length
     ? agentResponse.tests.map(test => `- ${test}`).join('\n')
     : '- No tests reported by the agent.';
+  const independentTests = task.verification.applicationTests.output
+    ? task.verification.applicationTests.output.split('\n').map(line => `- ${line}`).join('\n')
+    : '- No test output.';
 
   const body = [
     '## Summary',
@@ -96,6 +102,22 @@ async function createOrReusePR(task, repoPath) {
     '## Tests reported by the agent',
     '',
     tests,
+    '',
+    '## Independent verification by the runner',
+    '',
+    `- Result: ${task.verification.passed ? 'PASSED' : 'FAILED'}`,
+    `- Baseline commit: ${task.verification.baselineCommit}`,
+    `- Changed files: ${task.verification.changes.length
+      ? task.verification.changes.map(change => `${change.code.trim() || '??'} ${change.file}${change.previousFile ? ` (from ${change.previousFile})` : ''}`).join(', ')
+      : 'None'}`,
+    `- Existing tests changed: ${task.verification.existingTestsChanged.length
+      ? task.verification.existingTestsChanged.join(', ')
+      : 'None'}`,
+    `- .github changes: ${task.verification.githubChanges.length
+      ? task.verification.githubChanges.join(', ')
+      : 'None'}`,
+    '- Trusted application tests:',
+    independentTests,
     '',
     '## Commit',
     '',
