@@ -201,7 +201,7 @@ function runTrustedTests(appDir, timeoutMs = VERIFICATION_TIMEOUT_MS) {
   });
 }
 
-async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = VERIFICATION_TIMEOUT_MS }) {
+async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = VERIFICATION_TIMEOUT_MS, trustedTestRunner = runTrustedTests }) {
   if (
     !Number.isSafeInteger(issueNumber) || issueNumber <= 0 ||
     baseline?.issueNumber !== issueNumber ||
@@ -210,7 +210,25 @@ async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = 
     throw new Error('Verification baseline does not belong to this task and worktree');
   }
   const beforeTests = inspectChanges(await listChanges(worktreePath), baseline);
-  const applicationTests = await runTrustedTests(path.join(worktreePath, 'app'), timeoutMs);
+  // Do not execute application code until all protected-file checks have passed.
+  if (beforeTests.violations.length) {
+    return {
+      passed: false,
+      issueNumber,
+      worktreePath: path.resolve(worktreePath),
+      baselineCommit: baseline.commit,
+      checkedAt: new Date().toISOString(),
+      files: beforeTests.changedFiles,
+      changes: beforeTests.changes,
+      contentFingerprint: await fingerprintChanges(worktreePath, beforeTests.changes),
+      existingTestsChanged: beforeTests.existingTestsChanged,
+      githubChanges: beforeTests.githubChanges,
+      applicationTests: { passed: false, skipped: true, timedOut: false, exitCode: null, output: '' },
+      violations: beforeTests.violations
+    };
+  }
+  const beforeFingerprint = await fingerprintChanges(worktreePath, beforeTests.changes);
+  const applicationTests = await trustedTestRunner(path.join(worktreePath, 'app'), timeoutMs);
   const afterTests = inspectChanges(await listChanges(worktreePath), baseline);
   const contentFingerprint = await fingerprintChanges(worktreePath, afterTests.changes);
   const changedDuringVerification = JSON.stringify(afterTests.changes) === JSON.stringify(beforeTests.changes)
@@ -225,6 +243,9 @@ async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = 
   }
   if (changedDuringVerification.length) {
     violations.push(`Files changed during verification: ${changedDuringVerification.join(', ')}`);
+  }
+  if (beforeFingerprint !== contentFingerprint) {
+    violations.push('File contents changed during verification');
   }
 
   const result = {

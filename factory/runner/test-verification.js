@@ -15,6 +15,7 @@ const {
   assertCurrentContentFingerprint
 } = require('./verification-service');
 const { commitAndPush } = require('./git-service');
+const { assertStagedMatchesVerification } = require('./git-service');
 const { createOrReusePR } = require('./github-service');
 const sourceApp = path.resolve(__dirname, '../../app');
 const issueNumber = 42;
@@ -64,6 +65,49 @@ test('fails when the trusted application tests fail', async () => {
   } finally {
     await cleanRepo(root);
   }
+});
+
+test('rejects content mutation during trusted tests even when Git status is unchanged', async () => {
+  const root = await createRepo();
+  try {
+    const baseline = await captureBaseline(root, issueNumber);
+    const file = path.join(root, 'app/articles.js');
+    await fs.appendFile(file, '\n// verified version\n');
+    const result = await verifyChanges({ issueNumber, worktreePath: root, baseline,
+      trustedTestRunner: async () => {
+        await fs.appendFile(file, '// mutated during tests\n');
+        return { passed: true, timedOut: false, exitCode: 0, output: '' };
+      } });
+    assert.equal(result.passed, false);
+    assert.ok(result.violations.includes('File contents changed during verification'));
+  } finally { await cleanRepo(root); }
+});
+
+test('rejects protected changes before executing trusted application tests', async () => {
+  const root = await createRepo();
+  try {
+    const baseline = await captureBaseline(root, issueNumber);
+    await fs.writeFile(path.join(root, '.github/config.yml'), 'unsafe: true\n');
+    let executed = false;
+    const result = await verifyChanges({ issueNumber, worktreePath: root, baseline,
+      trustedTestRunner: async () => { executed = true; return { passed: true }; } });
+    assert.equal(result.passed, false);
+    assert.equal(executed, false);
+    assert.equal(result.applicationTests.skipped, true);
+  } finally { await cleanRepo(root); }
+});
+
+test('rejects staged contents that differ from verified worktree contents', async () => {
+  const root = await createRepo();
+  try {
+    const baseline = await captureBaseline(root, issueNumber);
+    const file = path.join(root, 'app/new-feature.js');
+    await fs.writeFile(file, 'staged version\n');
+    execFileSync('git', ['add', '--', 'app/new-feature.js'], { cwd: root });
+    await fs.writeFile(file, 'verified version\n');
+    const result = await verifyChanges({ issueNumber, worktreePath: root, baseline });
+    await assert.rejects(assertStagedMatchesVerification(result, root), /Staged contents do not match/);
+  } finally { await cleanRepo(root); }
 });
 
 test('flags a modified pre-existing test file', async () => {

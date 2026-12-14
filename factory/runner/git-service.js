@@ -35,6 +35,20 @@ function runGit(args, cwd) {
   });
 }
 
+async function assertStagedMatchesVerification(verification, worktreePath) {
+  const staged = (await runGit(['diff', '--cached', '--name-only', '-z'], worktreePath))
+    .split('\0').filter(Boolean).sort();
+  const verified = [...new Set(verification.changes.map(change => change.file))].sort();
+  if (JSON.stringify(staged) !== JSON.stringify(verified)) {
+    throw new Error('Staged files do not match independently verified changes');
+  }
+  try {
+    await runGit(['diff', '--quiet', '--'], worktreePath);
+  } catch {
+    throw new Error('Staged contents do not match independently verified contents');
+  }
+}
+
 async function prepareWorktree(issueNumber, repoPath) {
   if (!Number.isSafeInteger(issueNumber) || issueNumber <= 0) {
     throw new Error('Invalid issue number');
@@ -153,6 +167,8 @@ async function commitAndPush(issueNumber, worktreePath, verification) {
     verification.changes
   );
 
+  await assertStagedMatchesVerification(verification, worktreePath);
+
   await runGit(
     ['commit', '-m', `Implement issue #${issueNumber}`],
     worktreePath
@@ -179,5 +195,6 @@ module.exports = {
   runGit,
   prepareWorktree,
   removeWorktree,
+  assertStagedMatchesVerification,
   commitAndPush
 };
