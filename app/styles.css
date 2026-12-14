@@ -14,6 +14,10 @@
 
 /* Category filtering */
 .category-filters{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 5px;margin:-10px 0 24px;scrollbar-width:thin}
+.news-search{display:grid;gap:8px;max-width:460px;margin:0 0 24px}
+.news-search label{color:var(--navy);font-size:11px;font-weight:700}
+.news-search input{width:100%;min-height:44px;border:1px solid #d9dce2;border-radius:3px;background:#fff;color:var(--ink);padding:11px 13px;font:12px var(--sans)}
+.news-search input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-color:var(--navy)}
 .category-filter{flex:0 0 auto;border:1px solid #d9dce2;border-radius:999px;background:transparent;color:var(--navy);padding:10px 18px;font:600 11px var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .category-filter:hover{border-color:var(--red);color:var(--red)}
 .category-filter[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:white}

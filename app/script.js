@@ -27,6 +27,8 @@ const featuredStory = document.querySelector('.featured-story');
 const storyCards = [...document.querySelectorAll('.story-card')];
 const noStories = document.querySelector('.no-stories');
 const filterStatus = document.querySelector('.filter-status');
+const searchInput = document.querySelector('#news-search-input');
+let selectedCategory = 'all';
 
 function categoryFor(articleId) {
   const category = window.articles?.[articleId]?.category?.toUpperCase() || '';
@@ -43,24 +45,35 @@ storyCards.forEach((card) => {
   card.dataset.category = categoryFor(articleId);
 });
 
+function applyFilters() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  const matchesSearch = (story) => !query || `${story.querySelector('h3')?.textContent || ''} ${story.querySelector('.feature-copy>p:not(.story-meta)')?.textContent || story.querySelector('.card-copy>p:not(.story-meta)')?.textContent || ''}`.toLocaleLowerCase().includes(query);
+  const categoryMatches = (story) => selectedCategory === 'all' || story.dataset.category === selectedCategory;
+  featuredStory.hidden = !categoryMatches(featuredStory) || !matchesSearch(featuredStory);
+  let visibleCards = 0;
+  storyCards.forEach((card) => {
+    const visible = categoryMatches(card) && matchesSearch(card);
+    card.hidden = !visible;
+    if (visible) visibleCards += 1;
+  });
+  const visibleCount = visibleCards + (featuredStory.hidden ? 0 : 1);
+  noStories.hidden = visibleCount > 0;
+  const categoryName = categoryButtons.find((button) => button.dataset.category === selectedCategory).textContent;
+  filterStatus.textContent = `${categoryName}: ${visibleCount} ${visibleCount === 1 ? 'story' : 'stories'}${query ? ` matching ${searchInput.value.trim()}` : ''}.`;
+}
+
 function selectCategory(category, moveFocus = false) {
+  selectedCategory = category;
   categoryButtons.forEach((button) => {
     const selected = button.dataset.category === category;
     button.setAttribute('aria-pressed', String(selected));
     if (selected && moveFocus) button.focus();
   });
 
-  featuredStory.hidden = category !== 'all' && featuredStory.dataset.category !== category;
-  let visibleCards = 0;
-  storyCards.forEach((card) => {
-    const visible = category === 'all' || card.dataset.category === category;
-    card.hidden = !visible;
-    if (visible) visibleCards += 1;
-  });
-  noStories.hidden = visibleCards > 0 || !featuredStory.hidden;
-  const visibleCount = visibleCards + (featuredStory.hidden ? 0 : 1);
-  filterStatus.textContent = `${categoryButtons.find((button) => button.dataset.category === category).textContent}: ${visibleCount} ${visibleCount === 1 ? 'story' : 'stories'}.`;
+  applyFilters();
 }
+
+searchInput.addEventListener('input', applyFilters);
 
 categoryButtons.forEach((button, index) => {
   button.addEventListener('click', () => selectCategory(button.dataset.category));
