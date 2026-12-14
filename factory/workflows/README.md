@@ -1,83 +1,37 @@
-# n8n workflows
+# n8n-workflows
 
-| Workflow | Purpose |
-|---|---|
-| [01-refine-task.json](01-refine-task.json) | Initial refinement, owner clarifications and AI error recovery |
-| [02-start-task.json](02-start-task.json) | Active-task guard, approved issue filtering and Building transition |
-| [03-track-pr.json](03-track-pr.json) | Track open and merged PRs and closed issues |
+De tre JSON-filer er rensede eksporter fra de aktuelle workflows. De er inaktive, og credentials er fjernet. Importér dem i n8n med **Import from File**, og forbind credentials igen før aktivering.
 
-## Import and configure
+## Credentials og runnerforbindelse
 
-1. Import the JSON into n8n using Import from File.
-2. Select your own GitHub API credential in every HTTP Request node (issue read/write and pull request read access for this repository).
-3. For Workflow 01, select your Ollama credential in both model nodes. Ensure `llama3.2:latest` is available and reachable from n8n.
-4. Keep the workflow inactive during manual tests. It is configured to run every two minutes when enabled.
+1. Vælg din GitHub API credential i alle GitHub HTTP Request-noder i de tre workflows. Den skal kunne læse og opdatere issues, læse pull requests og skrive issue-kommentarer.
+2. I Workflow 01 vælger du også din Ollama credential i begge modelnoder. Modellen er `llama3.2:latest`.
+3. I n8n opretter du en **Header Auth** credential til runneren: headernavn `Authorization`, værdi `Bearer <RUNNER_API_TOKEN>`. Vælg den i Workflow 02's runnernoder (health, POST task og GET task) og Workflow 03's runnerstatusnode. Brug samme token som i `factory/runner/.env`.
+4. Workflow-eksporterne kalder `http://host.docker.internal:3001`. Det er adressen, der er konfigureret til n8n i Docker. Kontrollér fra n8n-miljøet, at værtsmaskinen kan nå runnerens port. Runneren lytter som standard kun på `127.0.0.1`; netværksadgang fra containeren afhænger derfor af lokal Windows/Docker-netværksopsætning. Eksponér ikke porten offentligt.
+5. Hold workflows inaktive, mens credentials og forbindelsen kontrolleres. Aktivér dem først ved en planlagt test.
 
-The export targets `Junes2003/barca-news-factory` and owner `Junes2003`. Adapt repository URLs, owner checks and the legacy first-comment ID if reusing it elsewhere. Credential bindings and instance metadata were removed; reconnect them before running. Node parameters and connections otherwise match the tested export.
+Runnerinstallation, `.env` og opstart står i [runnervejledningen](../runner/README.md). Brug ikke `N8N_API_KEY` som runner-token; n8n API-nøglen bruges ikke af coding-agenten.
 
-## Workflow 01
+## Workflow 01 – raffinér opgave
 
-```mermaid
-flowchart TD
-    T[Schedule Trigger] --> I[Get Ideas]
-    I --> O[Check Issue Owner]
-    O --> R[Set Refining]
-    R --> A[AI Refinement]
-    A -->|Success| P[Post Specification]
-    P --> Q[Ready for approval]
-    A -->|Error| E[Reset to Ideas]
-    T --> G[Get Ready Issues]
-    G --> C[Get Comments]
-    C --> D[Detect Owner Reply]
-    D -->|New reply| RR[Set Refining Again]
-    RR --> AR[AI Re-Refinement]
-    AR -->|Success| UP[Post Updated Specification]
-    UP --> Q
-    AR -->|Error| RE[Reset to Ready for approval]
-```
+Workflowet kører hvert andet minut. Det henter idéer, kontrollerer issue-ejeren og lader Ollama udarbejde eller revidere en specifikation. Specifikationen bliver en issue-kommentar, og issue sættes til Ready for approval. Et nyt ejersvar på en afventende specifikation starter en ny raffinering. Fangede model-fejl nulstiller status, så issue kan håndteres igen. Workflowet godkender aldrig opgaven på ejerens vegne.
 
-With no new owner reply, the reply branch stops. Both LLM chains retry failures with a five-second delay and route caught errors to their reset nodes. Neither branch approves tasks.
+![Workflow 01 – raffinering og ejersvar](../../docs/images/workflow-01-sticky-notes.png)
 
-## Manual verification
+## Workflow 02 – start og genoptag opgave
 
-- New Ideas issue: verify specification and Ready for approval label.
-- New owner clarification: verify updated specification preserves applicable requirements.
-- No new comment: verify no duplicate specification.
-- Invalid model: verify reset branch, then restore the working model and retry.
+Workflowet kører hvert andet minut. Det kontrollerer først aktive issues og runnerens `/health`, vælger én Approved-opgave, gemmer build-context og sender issue, titel og specifikation til runneren. Runneren arbejder på en separat `issue-N` worktree. Et nyt ejersvar efter den seneste runner-afklaring flytter et åbent `Waiting for you`-issue tilbage til Approved, så det kan sendes igen.
 
-See [evaluation and limitations](../../docs/refinement-evaluation.md) before activating. HTTP errors, interruptions, pagination and multi-issue safety still need additional work. Re-import the sanitized export and reconnect credentials before treating it as deployment-ready.
+![Workflow 02 – opgavestart](../../docs/images/workflow-02-sticky-notes.png)
 
-## Workflow 02
+## Workflow 03 – følg runner og pull request
 
-```mermaid
-flowchart LR
-    T[Schedule Trigger] --> A[Get Active Issues]
-    A --> C[Check Active Tasks]
-    C -->|No active task| G[Get Approved Issues]
-    G --> F[Check Issue Owner]
-    F --> L[Select One Issue]
-    L --> B[Set Building]
-```
+Workflowet henter status for Building-issues. Ved `waiting_for_you` lægger det ét spørgsmål på issue og sætter Waiting for you. Ved `stuck` eller timeout lægger det én fejlkommentar og sætter Stuck. Det undgår dubletter ved at kontrollere kommentarens markør og taskens starttid. Det følger også pull requests: ny commit kan sætte Your QA, og merge eller lukket issue kan sætte Done. Workflowet merger aldrig PR'er.
 
-The export includes seven operational nodes and five Danish sticky notes. Only one approved, owner-created issue (not a PR) proceeds to Building per run, provided no open owner task is Building, Waiting for you or Stuck. Sequential tests passed; pagination and concurrent execution safety remain unresolved. Basic A requires manual coding-agent handoff. See [Start Task evaluation](../../docs/start-task-evaluation.md) for the manual tests and limitations.
+![Workflow 03 – PR og runnerstatus](../../docs/images/workflow-03-sticky-notes.png)
 
-## Workflow 03
+## Kendte begrænsninger
 
-```mermaid
-flowchart TD
-    T[Schedule Trigger] --> P[Get Pull Requests]
-    P --> F[Filter Factory PRs]
-    F --> N[Extract Issue Number]
-    N --> I[Get Linked Issue]
-    I --> C[Check Linked Issue]
-    C --> D[Get PR Details]
-    D --> M{Check If Merged}
-    M -->|True| DONE[Set Done]
-    M -->|False| O{Check If Open}
-    O -->|True| QA[Set Your QA]
-    T --> G[Get Closed Issues]
-    G --> CF[Filter Closed Issues]
-    CF --> CD[Set Closed Issue Done]
-```
+Workflows er tidsplanlagte, ikke transaktionelle. En runner-genstart kan miste taskstatus, fordi den kun ligger i runnerens hukommelse. Samtidige runner-processer har ikke en fælles lås. Tasks i Stuck kræver ejerens handling; Waiting for you genoptages kun efter et nyt ejersvar. Runneren bevarer worktrees efter fejl, og de skal ryddes manuelt, når processer og ændringer er kontrolleret. Ikke alle HTTP-fejl, samtidighedsforløb eller genstarter er testet.
 
-The export contains 14 operational nodes and five Danish sticky notes. It does not merge PRs. See [Track PR evaluation](../../docs/track-pr-evaluation.md) for observed tests and limitations. Reconnect credentials and test the imported copy before activation.
+Se [Basic B-testoversigten](../../docs/basic-b-evaluation.md) og de historiske [Workflow 02](../../docs/start-task-evaluation.md)- og [Workflow 03](../../docs/track-pr-evaluation.md)-tests.

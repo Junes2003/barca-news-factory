@@ -1,33 +1,27 @@
-# Project roadmap
+# Roadmap
 
-| Milestone | Status |
+| Milepæl | Status |
 |---|---|
-| Repository foundation | Complete |
-| Basic A — Workflow 01: refinement | Implemented and manually tested; limitations documented |
-| Basic A — Workflow 02: start task | Implemented; manual agent handoff demonstrated; sequential single-task guard tested; concurrency and pagination pending |
-| Basic A — Workflow 03: track PR | Implemented; main manual tests passed; remaining checks documented |
-| Basic B — local runner, polling, questions and timeout | Planned |
-| Advanced — independent verification and isolated agent | Planned |
-| Five real issue-to-PR runs | 2 of 5 completed |
-| Max-five-page report and oral demo | Planned |
+| Repository og website-grundlag | Færdigt |
+| Basic A – Workflow 01: raffinering | Implementeret og manuelt testet; begrænsninger beskrevet |
+| Basic A – Workflow 02: godkendelse og opgavevalg | Implementeret; sekventielle tests bestået; samtidighed og pagination er begrænsninger |
+| Basic A – Workflow 03: PR-status | Implementeret; manuelle test beskrevet |
+| Basic B – lokal runner, polling, spørgsmål og timeout | Implementeret og integreret; testissues #31, #33, #35, #37 og #38 er registreret i [testoversigten](basic-b-evaluation.md) |
+| Advanced – uafhængig verifikation og isoleret agent | Planlagt; ikke implementeret eller verificeret |
+| Fem app-issues fra start til PR | 2 af 5 gennemført med Basic A. Basic B-testissues tæller ikke som app-runs |
+| Kort rapport og mundtlig demo | Planlagt |
 
-## Proposed Barça News tasks
+## Foreslåede Barça News-opgaver
 
-| Task | Dependency | Issue |
+| Opgave | Afhængighed | Issue |
 |---|---|---|
-| Homepage layout | None | [#2](https://github.com/Junes2003/barca-news-factory/issues/2) |
-| Sample news cards | Homepage | Proposed |
-| Article detail view | Cards | [#5](https://github.com/Junes2003/barca-news-factory/issues/5) |
-| Category filtering | Cards | Proposed |
-| Search | Cards | Proposed |
-| Optional favorites | Cards | Proposed |
+| Forsidens layout | Ingen | [#2](https://github.com/Junes2003/barca-news-factory/issues/2) |
+| Fiktive nyhedskort | Forside | Forslag |
+| Artikelvisning | Nyhedskort | [#5](https://github.com/Junes2003/barca-news-factory/issues/5) |
+| Kategorifilter | Nyhedskort | Forslag |
+| Søgning | Nyhedskort | Forslag |
+| Favoritter | Nyhedskort | Valgfrit |
 
-Keep the website modest and use fictional sample content. No live API, paid service or database is assumed.
+Registrér issue- og PR-links, varighed, afklaringer, agentresultat, menneskelig indsats, testbevis og den endelige beslutning. Beskriv fejl ærligt. Bootstrap-, refinements- og Basic B-integrationstests tæller ikke som app-runs.
 
-## Evaluation log
-
-Record issue and PR links, factory level, duration, clarification questions, agent outcome, human interventions, verification evidence and final decision. Record failures honestly. Bootstrap and refinement-only tests do not count as completed factory runs.
-
-See [refinement evaluation](refinement-evaluation.md) for completed manual tests and remaining limitations.
-
-See [Track PR evaluation](track-pr-evaluation.md) for completed runs and remaining Basic A checks.
+Se [Basic B-testoversigten](basic-b-evaluation.md), [raffineringstests](refinement-evaluation.md), [Workflow 02-test](start-task-evaluation.md) og [Workflow 03-test](track-pr-evaluation.md).

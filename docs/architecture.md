@@ -1,41 +1,45 @@
-# Architecture — proposed design
+# Arkitektur
+
+## Fra issue til pull request
 
 ```mermaid
 flowchart TD
-    U[Human owner] -->|Create issue and approve| G[GitHub Issues]
-    G -->|Scheduled polling| N[n8n workflows]
-    N -->|Rough task and template| A[AI refinement]
-    A -->|Specification and questions| N
-    N -->|Comments and labels| G
-    N -->|Basic B: HTTP start and poll| R[Local runner]
-    U -->|Basic A: manual start| C[Coding agent]
-    R -->|CLI invocation| C
-    C -->|Changes on issue-N| B[Git branch]
-    B --> P[Pull request]
-    R -->|Result: done, question, stuck| N
-    N -->|Track PR status| G
-    P -->|Human QA| U
-    U -->|Review and merge| M[main]
+    O[Ejer opretter og godkender issue] --> G[GitHub Issues]
+    G --> W1[Workflow 01: skriv og revidér specifikation]
+    W1 -->|Specifikation klar til godkendelse| G
+    G --> W2[Workflow 02: vælg ét godkendt issue]
+    W2 -->|HTTP med bearer-token| R[Runner på ejerens computer]
+    R -->|Worktree issue-N| C[Codex CLI]
+    C -->|Struktureret svar og app-ændringer| R
+    R -->|Commit og push| B[Branch issue-N]
+    B --> P[Opret eller genbrug pull request]
+    W3[Workflow 03: overvåg runner og PR] -->|HTTP polling| R
+    W3 -->|Waiting for you, Stuck, Your QA eller Done| G
+    P --> H[Ejer gennemgår og merger manuelt]
 ```
 
-## State transitions
+Workflow 02 og 03 kører efter en tidsplan på to minutter. Workflow 02 kontrollerer runnerens `/health`, vælger én godkendt opgave og sender issue-nummer, titel og specifikation til `POST /tasks`. Runneren svarer med det samme og gemmer taskstatus i hukommelsen. Workflow 03 henter status fra `GET /tasks/:issueNumber`.
 
-| State | Actor and behavior |
+Runneren bruger en separat worktree uden for hovedarbejdsområdet. Codex arbejder i `workspace-write`, men runneren accepterer kun ændringer under `app/`. Runneren laver commit og push og bruger GitHub CLI til at oprette eller genbruge en PR. Ejeren foretager QA og merger. Ingen automatisk merge.
+
+## Statusser
+
+| Status | Hvad sker der |
 |---|---|
-| Ideas | Owner creates rough issue |
-| Refining | n8n runs refinement |
-| Ready for approval | n8n posts proposed spec; owner can comment for another refinement |
-| Approved | Owner explicitly approves; in Basic B n8n may resume an already-approved task after an authenticated owner reply |
-| Building | n8n claims one approved task; agent uses issue-N branch |
-| Waiting for you | Basic B posts agent question and waits for owner reply |
-| Stuck | Basic B records failure or timeout over 30 minutes; owner retries or closes |
-| Your QA | n8n detects/open PR; owner reviews, closes, merges or explicitly requests rework |
-| Done | n8n detects merge or issue closure |
+| Ideas → Refining → Ready for approval | Workflow 01 udarbejder en specifikation; ejeren godkender den |
+| Approved → Building | Workflow 02 sender opgaven til runneren |
+| Waiting for you | Runneren har et spørgsmål; Workflow 03 kommenterer og opdaterer label |
+| Approved igen | Workflow 02 finder et nyt ejersvar efter runnerens spørgsmål og genoptager opgaven |
+| Stuck | Runneren eller agenten fejlede, eller Codex overskred timeout; Workflow 03 kommenterer og markerer issue |
+| Your QA | En åben PR med nye ændringer er klar til ejerens gennemgang |
+| Done | Workflow 03 registrerer en merge eller et lukket issue |
 
-## Proposed implementation
+`Stuck` blokerer nye opgaver, indtil ejeren håndterer issue-statussen. `Waiting for you` kan genoptages efter et nyt ejersvar. Runnerens taskstatus findes kun i hukommelsen og forsvinder ved genstart.
 
-Basic A: three scheduled n8n workflows: refine tasks, start tasks, track PRs. Basic B: add result collection and a Python HTTP runner with a single active job, 30-minute timeout and structured results. The runner responds promptly to start requests; n8n polls for completion. In Docker, use host.docker.internal if supported/configured, not localhost, for host access.
+## Sikkerhed og begrænsninger
 
-Security requirements: validate repository and owner identity, treat issue content as untrusted, use minimal token scopes, prevent concurrent claims, never auto-merge, keep secrets outside Git, and require independent code-change and test checks for Advanced. Flag changes to tests and .github for human review. Container isolation and network restrictions must be tested before claiming they work.
+Runner API kræver et bearer-token og lytter på `127.0.0.1:3001`. Tokenet skal også være konfigureret som n8n HTTP Header Auth. Runneren fjerner runner-, GitHub- og `N8N_API_KEY`-miljøvariabler fra Codex-processen. Git, GitHub CLI og `taskkill` har afgrænsede tidsgrænser. Se [runnervejledningen](../factory/runner/README.md).
 
-This is a design, not a verified deployment. Agent provider and exact implementation details are to be confirmed by the project owner.
+Runneren beskytter kun mod parallelle tasks i samme proces. Der er ingen vedvarende taskdatabase eller lås mellem processer. Efter fejl bevares worktree til undersøgelse, så ejeren skal rydde op manuelt, når seje processer og ændringer er kontrolleret. Git- og GitHub-handlinger før en fejl kan allerede være udført; genoptagelse er ikke transaktionel.
+
+Basic B er implementeret og integrationstestet på de nævnte issues; testregistreringen er i [Basic B-testoversigten](basic-b-evaluation.md). Ikke alle fejl-, samtidigheds- og genstartsforløb er dermed dækket. Advanced-funktioner som isoleret agent, uafhængig testverifikation og netværksbegrænsning er stadig planlagt og ikke verificeret.
