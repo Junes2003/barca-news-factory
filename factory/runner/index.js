@@ -69,7 +69,9 @@ app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'barca-news-factory-runner',
-    busy: activeTask !== null
+    busy: activeTask !== null,
+    processId: process.pid,
+    taskTimeoutMs: TASK_TIMEOUT_MS
   });
 });
 
@@ -127,6 +129,10 @@ If requirements are unclear, ask before modifying files.
 
 The runner handles Git and GitHub operations.
 `;
+
+    console.log(
+      `Starting Codex for issue #${task.issueNumber}: timeout=${TASK_TIMEOUT_MS} ms`
+    );
 
     const result = await runCodex(
       prompt,
@@ -304,7 +310,9 @@ app.post('/tasks', (req, res) => {
   activeTask = task;
   tasks.set(issueNumber, task);
 
-  console.log('Task received:', issueNumber);
+  console.log(
+    `Task received: issue #${issueNumber}, processId=${process.pid}, timeout=${TASK_TIMEOUT_MS} ms`
+  );
 
   res.status(202).json({
     message: 'Task accepted',
@@ -328,6 +336,10 @@ app.get('/tasks/:id', (req, res) => {
 });
 
 app.listen(PORT, '127.0.0.1', () => {
+  console.log(
+    `Runner processId=${process.pid}, timeout=${TASK_TIMEOUT_MS} ms`
+  );
+
   console.log(
     `Runner listening on http://localhost:${PORT}`
   );

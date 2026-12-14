@@ -1,29 +1,28 @@
-# Start Task evaluation
+# Workflow 02 – test og begrænsninger
 
-**Workflow:** [02 — Start Task](../factory/workflows/02-start-task.json)
+**Workflow:** [02 – Start Task](../factory/workflows/02-start-task.json)
 
-## Manual tests
+## Historiske Basic A-tests
 
-| Scenario | Observed outcome |
+Disse manuelle tests blev udført på den tidligere version af Workflow 02, før runnerintegrationen:
+
+| Situation | Observeret resultat |
 |---|---|
-| No approved issues | Execution stops without a status update. |
-| Owner approves Issue #2 | Approved changes to Building. |
-| Repeat execution | Building issue is not processed again. |
-| Two approved test issues #23 and #24 | #24 moved to Building; #23 remained Approved. |
-| Repeat with #24 active | Both labels unchanged; no second task started. |
-| #24 manually closed and marked Done | Next run moved #23 to Building. |
+| Ingen godkendte issues | Workflowet stoppede uden statusændring |
+| Ejeren godkendte issue #2 | Approved blev ændret til Building |
+| Gentaget kørsel | Building-issue blev ikke startet igen |
+| To testissues #23 og #24 | #24 blev Building; #23 forblev Approved |
+| Gentagelse med #24 aktiv | Ingen anden opgave startede |
+| #24 lukket og markeret Done | Næste kørsel satte #23 til Building |
 
-The final three results were checked directly on GitHub on 2 December 2026. Both test issues were manually closed and marked Done after testing; neither counts as an app run. Manual agent handoff was demonstrated with app issues #2 and #5.
+De sidste tre resultater blev kontrolleret på GitHub 2. december 2026. Testissues blev lukket manuelt og tæller ikke som app-runs. Manuel agentoverdragelse blev også vist med app-issues #2 og #5.
 
-## Single-task guard
+Den aktuelle Workflow 02 kontrollerer runneren, starter en task og genoptager `Waiting for you` efter et nyt ejersvar. Basic B-testene står i [testoversigten](basic-b-evaluation.md); de historiske Basic A-tests beviser ikke alle nye runner-grene.
 
-The seven operational nodes check open issues for owner-created, non-PR tasks labelled Building, Waiting for you or Stuck. When any exists, the code node returns no items. Otherwise, approved issues are fetched, filtered by owner and issue type, and limited to the first item before the Building update. Your QA does not block a new implementation. The active-issue request uses Always Output Data so an empty result can reach the code node.
+## Begrænsninger
 
-## Limitations
-
-- Sequential manual tests passed; simultaneous executions can still race. This is not an atomic lock.
-- The active-issue query reads only the first 100 open issues, and the Approved query has no pagination.
-- Waiting for you and Stuck blocking, separate negative owner/PR cases and empty-repository behaviour have not been independently tested.
-- The status update replaces labels; assumes one lifecycle label per issue.
-- Coding-agent handoff remains manual at Basic A.
-- Credentials and instance metadata were removed. The export adds five Danish sticky notes; runtime parameters and connections are unchanged from the supplied export. Re-import has not been tested.
+- Den aktive-task-kontrol er sekventiel, ikke en atomisk lås. Samtidige workflowkørsler kan stadig konkurrere.
+- Workflowets issue-lister har grænser for pagination; ikke alle forespørgsler gennemgår alle sider.
+- `Stuck` blokerer nye opgaver og kræver ejerens handling. Genstart af runneren kan miste taskstatus.
+- Statusopdateringer erstatter lifecycle-labels og forudsætter én aktiv statuslabel ad gangen.
+- Tomt repository, samtidighed og alle negative ejer-/PR-cases er ikke uafhængigt testet.

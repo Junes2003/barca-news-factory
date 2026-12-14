@@ -1,6 +1,7 @@
 const { execFile } = require('node:child_process');
 
 const REPOSITORY = 'Junes2003/barca-news-factory';
+const GITHUB_COMMAND_TIMEOUT_MS = 30 * 1000;
 
 function runGitHub(args, cwd) {
   return new Promise((resolve, reject) => {
@@ -10,10 +11,17 @@ function runGitHub(args, cwd) {
       {
         cwd,
         windowsHide: true,
-        maxBuffer: 10 * 1024 * 1024
+        maxBuffer: 10 * 1024 * 1024,
+        timeout: GITHUB_COMMAND_TIMEOUT_MS
       },
       (error, stdout, stderr) => {
         if (error) {
+          if (error.code === 'ETIMEDOUT') {
+            return reject(
+              new Error(`GitHub CLI command timed out after ${GITHUB_COMMAND_TIMEOUT_MS} ms`)
+            );
+          }
+
           return reject(
             new Error(stderr.trim() || error.message)
           );

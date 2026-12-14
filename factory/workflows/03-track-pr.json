@@ -15,8 +15,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        0,
-        0
+        -240,
+        200
       ],
       "id": "64590366-b985-4e8b-91d8-2fece8fe777a",
       "name": "Schedule Trigger"
@@ -44,8 +44,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        224,
-        0
+        0,
+        200
       ],
       "id": "1cb80d34-548b-494a-9c7d-26ffc683004c",
       "name": "Get Pull Requests"
@@ -78,8 +78,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        448,
-        0
+        220,
+        200
       ],
       "id": "89cc2615-d660-4f83-a963-174f75aa3c7b",
       "name": "Filter Factory PRs"
@@ -102,8 +102,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        672,
-        0
+        440,
+        200
       ],
       "id": "24e77223-a104-47e1-ad6b-748160649307",
       "name": "Extract Issue Number"
@@ -118,11 +118,12 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        896,
-        0
+        660,
+        200
       ],
       "id": "49e70c27-94b8-489b-a2ab-fe3094affa5e",
-      "name": "Get Linked Issue"
+      "name": "Get Linked Issue",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -152,8 +153,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        1056,
-        0
+        880,
+        200
       ],
       "id": "85f5a670-25db-48a2-8cf2-2ad543860641",
       "name": "Check Linked Issue"
@@ -168,8 +169,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1280,
-        0
+        1100,
+        200
       ],
       "id": "1769d146-0db6-48b6-884d-bcbb2c1bcd28",
       "name": "Get PR Details"
@@ -202,8 +203,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1472,
-        0
+        1320,
+        200
       ],
       "id": "5defc247-c632-4ff2-8132-f7b1aa39a624",
       "name": "Check If Merged"
@@ -222,8 +223,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1664,
-        -144
+        1540,
+        -160
       ],
       "id": "9b57c5f3-ea03-4fbb-8abf-303cc8735f8f",
       "name": "Set Done"
@@ -256,8 +257,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1648,
-        112
+        1540,
+        200
       ],
       "id": "e713f6cd-8983-4137-863d-bf89e04b3171",
       "name": "Check If Open"
@@ -276,8 +277,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2176,
-        32
+        2220,
+        200
       ],
       "id": "61435b88-7eaf-4c44-b482-1f94cf1c8250",
       "name": "Set Your QA"
@@ -305,8 +306,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        192,
-        -224
+        0,
+        560
       ],
       "id": "d9447164-1298-4e46-8df2-edc347a9671f",
       "name": "Get Closed Issues"
@@ -339,8 +340,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        416,
-        -224
+        220,
+        560
       ],
       "id": "af8c4a4d-ec01-4d84-91df-c76d474b968e",
       "name": "Filter Closed Issues"
@@ -359,8 +360,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        640,
-        -224
+        440,
+        560
       ],
       "id": "f24a9e1a-348b-41b7-bae8-aa1ad95b1a74",
       "name": "Set Closed Issue Done"
@@ -397,8 +398,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1824,
-        32
+        1760,
+        200
       ],
       "id": "655d62d4-1963-40f6-8ee6-d45114556384",
       "name": "Get Build Context",
@@ -411,110 +412,538 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
-        32
+        1980,
+        200
       ],
       "id": "29f2444a-40e9-4695-a896-85bceb556fbd",
       "name": "Compare Commit SHA"
     },
     {
       "parameters": {
-        "content": "## 1. Automatisk start\nKører hvert andet minut i Europe/Copenhagen.",
-        "height": 130,
-        "width": 230,
-        "color": 5
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "labels",
+              "value": "Building"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
       },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        560
+      ],
+      "id": "3058610e-d221-467d-8fa1-2ef9e6a2bd77",
+      "name": "Get Building Issues"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1e82a746-de60-426d-9cc6-70ff07e6cd45",
+              "leftValue": "={{    $json.user?.login === 'Junes2003' &&   $json.pull_request === undefined &&   $json.state === 'open' &&   $json.labels.some(label => label.name === 'Building') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1100,
+        560
+      ],
+      "id": "6a300be0-2bf9-4a5f-a6d0-1fdcff82ea2c",
+      "name": "Filter Building Issues"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:3001/tasks/' + $json.number }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        560
+      ],
+      "id": "d70b9217-a506-4ffe-a339-038ad0fd7307",
+      "name": "Get Runner Task Status",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d074bed-36c1-4555-8314-bdd1bc3e6544",
+              "leftValue": "={{   $json.issueNumber === $('Filter Building Issues').item.json.number &&   $json.branch === 'issue-' + $('Filter Building Issues').item.json.number &&   ['accepted', 'running', 'completed', 'waiting_for_you', 'stuck'].includes($json.status) &&   new Date($json.startedAt).getTime() >=   new Date($('Filter Building Issues').item.json.updated_at).getTime() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1540,
+        560
+      ],
+      "id": "af18f352-e115-4376-864f-d9eda95bf2f5",
+      "name": "Validate Runner Status"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting_for_you",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ea958e46-2cfa-46b0-8e9a-8670f62efdc2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Waiting for you"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a401eacb-d5c0-4ce8-b0b9-ebdc7ca78ab0",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "stuck",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Stuck"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        560
+      ],
+      "id": "d40b5616-3553-4ae3-9a78-84c36fcaa23c",
+      "name": "Route Runner Status"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Filter Building Issues').item.json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  body: '<!-- factory-runner-question -->\\n\\n' +\n    '## Coding agent needs clarification\\n\\n' +\n    $json.question +\n    '\\n\\nPlease reply to this comment so the factory can resume the task.' +\n    '\\n\\nRun started: ' + $json.startedAt\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        690
+      ],
+      "id": "d91e2118-4de1-4a4f-b3f0-c79a8b3e7fc0",
+      "name": "Post Runner Question"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Filter Building Issues').item.json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Waiting for you\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2860,
+        560
+      ],
+      "id": "7d9b8c83-5c04-4893-b12f-2146eecfcc1c",
+      "name": "Set Waiting for You"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Filter Building Issues').item.json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Stuck\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2860,
+        900
+      ],
+      "id": "4782aac3-04ed-4f00-b1f8-d82e1413cb94",
+      "name": "Set Runner Stuck"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Filter Building Issues').item.json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  body: '<!-- factory-runner-error -->\\n\\n' +\n    '## Coding agent failed\\n\\n' +\n    'Reason: ' + ($json.timedOut\n      ? 'Task exceeded the configured time limit.'\n      : 'Runner or coding agent reported a failure.') +\n    '\\n\\nRun started: ' + $json.startedAt +\n    '\\n\\nPlease inspect the local runner logs before retrying.'\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        1050
+      ],
+      "id": "dbda07a6-e0d5-435f-a7b8-99e49519fcd9",
+      "name": "Post Runner Error"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Filter Building Issues').item.json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        560
+      ],
+      "id": "14b5c264-1301-47a0-8609-f9e2c6370513",
+      "name": "Get Runner Issue Comments",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ff876450-d483-45a0-bfe5-f1f5ad323bfd",
+              "leftValue": "={{ $json.commentExists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2420,
+        560
+      ],
+      "id": "182b79cf-cab6-49ba-8962-9ec1db6e2941",
+      "name": "Check Question Exists"
+    },
+    {
+      "parameters": {
+        "jsCode": "const groups = new Map();\n\nfor (const [index, item] of $input.all().entries()) {\n  const task = $('Validate Runner Status')\n    .itemMatching(index).json;\n\n  const issue = $('Filter Building Issues')\n    .itemMatching(index).json;\n\n  if (!['waiting_for_you', 'stuck'].includes(task.status)) {\n    continue;\n  }\n\n  const key = `${task.issueNumber}:${task.startedAt}`;\n\n  if (!groups.has(key)) {\n    groups.set(key, {\n      task,\n      issue,\n      comments: [],\n      index\n    });\n  }\n\n  groups.get(key).comments.push(item.json);\n}\n\nconst results = [];\n\nfor (const group of groups.values()) {\n  const { task, issue, comments, index } = group;\n\n  const marker = task.status === 'waiting_for_you'\n    ? '<!-- factory-runner-question -->'\n    : '<!-- factory-runner-error -->';\n\n  const commentExists = comments.some(comment =>\n    comment.user?.login === 'Junes2003' &&\n    typeof comment.body === 'string' &&\n    comment.body.trimStart().startsWith(marker) &&\n    comment.body.includes('Run started: ' + task.startedAt)\n  );\n\n  results.push({\n    json: {\n      ...task,\n      issue_url: issue.url,\n      comments_url: issue.comments_url,\n      commentExists\n    },\n    pairedItem: { item: index }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        560
+      ],
+      "id": "18adc277-5289-4dd9-98d7-bc34d3420a7d",
+      "name": "Prepare Runner Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "876b278a-4db9-4320-8138-1f7f3fd12d93",
+              "leftValue": "={{ $json.commentExists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2420,
+        900
+      ],
+      "id": "07e4ebda-9d4f-4aeb-bb72-43712d4254cc",
+      "name": "Check Error Exists"
+    },
+    {
+      "id": "e5327d9a-f358-4408-851b-e05b4d8eb9ae",
+      "name": "Section 1 - Pull request intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        80
+      ],
+      "parameters": {
+        "color": 5,
+        "content": "## 1. Registrering af pull requests\r\nHenter projektets PRs, finder det tilhørende issue og kontrollerer forbindelsen.",
+        "width": 1600,
+        "height": 380
+      }
+    },
+    {
+      "id": "f46b80e7-86e8-42d2-8273-e585296a1a4c",
+      "name": "Section 2 - Commit and revision checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        80
+      ],
+      "parameters": {
+        "color": 5,
+        "content": "## 2. Kontrol af commits og revisioner\r\nSammenligner commit-SHA med build-context for at opdage nye revisioner.",
+        "width": 880,
+        "height": 360
+      }
+    },
+    {
+      "id": "9952e9be-b0d8-4105-9b22-7c0da8c3a7d2",
+      "name": "Section 3 - Done transition",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        -280
+      ],
+      "parameters": {
+        "color": 4,
+        "content": "## 3. Your QA og Done\r\nEt merged PR afslutter issue-opgaven.",
+        "width": 420,
+        "height": 320
+      }
+    },
+    {
+      "id": "ca472e3c-22bd-4329-8255-31f037195a0f",
+      "name": "Section 3 - Your QA transition",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        80
+      ],
+      "parameters": {
+        "color": 4,
+        "content": "## 3. Your QA og Done\r\nEt åbent PR med ny commit sendes videre til ejerens QA.",
+        "width": 360,
+        "height": 360
+      }
+    },
+    {
+      "id": "3172020a-c1dd-49ba-926a-fbdf109f3308",
+      "name": "Section 4 - Closed issues",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -80,
-        160
+        480
       ],
-      "id": "cf030000-0000-4000-8000-000000000001",
-      "name": "Sticky Note 1"
+      "parameters": {
+        "color": 4,
+        "content": "## 4. Håndtering af lukkede issues\r\nSynkroniserer lukkede issues til Done-status.",
+        "width": 800,
+        "height": 300
+      }
     },
     {
+      "id": "44b0aa7a-49d4-4a61-a745-eaae80f3c27a",
+      "name": "Section 5 - Runner monitoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        480
+      ],
       "parameters": {
-        "content": "## 2. Lukkede issues\nHenter ejerens lukkede factory-issues uden Done og markerer dem som Done.",
-        "height": 150,
+        "color": 5,
+        "content": "## 5. Overvågning af runner\r\nHenter status for Building-issues og samler runnerens spørgsmål eller fejl.",
+        "width": 1560,
+        "height": 300
+      }
+    },
+    {
+      "id": "1d04e873-00a2-42ff-99b1-6581685cfe38",
+      "name": "Section 6 - Waiting for you",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        480
+      ],
+      "parameters": {
+        "color": 1,
+        "content": "## 6. Waiting for you\r\nUndgår dublerede runner-spørgsmål og sætter issue i ventestatus.",
         "width": 720,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        120,
-        -420
-      ],
-      "id": "cf030000-0000-4000-8000-000000000002",
-      "name": "Sticky Note 2"
+        "height": 360
+      }
     },
     {
-      "parameters": {
-        "content": "## 3. Find factory-PR\nFiltrerer på issue-N, samme repository og main.",
-        "height": 140,
-        "width": 610,
-        "color": 7
-      },
+      "id": "fb866761-4641-4f58-aeec-b0b3499bc639",
+      "name": "Section 7 - Stuck and errors",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        170,
-        160
+        2420,
+        860
       ],
-      "id": "cf030000-0000-4000-8000-000000000003",
-      "name": "Sticky Note 3"
-    },
-    {
       "parameters": {
-        "content": "## 4. Kontrollér issue\nFinder det tilhørende issue og kontrollerer ejer samt Building/Your QA.",
-        "height": 150,
-        "width": 360,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        850,
-        160
-      ],
-      "id": "cf030000-0000-4000-8000-000000000004",
-      "name": "Sticky Note 4"
-    },
-    {
-      "parameters": {
-        "content": "## 5. Opdatér status\nMerged PR → Done. Åben PR med Building går videre til SHA-kontrol. Ingen automatisk merge.",
-        "height": 150,
-        "width": 740,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1210,
-        -420
-      ],
-      "id": "cf030000-0000-4000-8000-000000000005",
-      "name": "Sticky Note 5"
-    },
-    {
-      "parameters": {
-        "content": "## 6. Kontrollér Build Context og SHA\nHenter kommentarhistorik med pagination. Ny opgave kan gå til Your QA; rettelsesrunde kræver ændret SHA. Manglende kontekst stopper QA-overgangen.",
-        "height": 150,
-        "width": 570,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1790,
-        190
-      ],
-      "id": "33000000-0000-4000-8000-000000000001",
-      "name": "Sticky Note 6"
+        "color": 3,
+        "content": "## 7. Stuck og fejlhåndtering\r\nRegistrerer runner-fejl og markerer fastlåste issues som Stuck.",
+        "width": 720,
+        "height": 400
+      }
     }
   ],
-  "pinData": {},
   "connections": {
     "Schedule Trigger": {
       "main": [
@@ -526,6 +955,11 @@
           },
           {
             "node": "Get Closed Issues",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Building Issues",
             "type": "main",
             "index": 0
           }
@@ -670,6 +1104,148 @@
           }
         ]
       ]
+    },
+    "Get Building Issues": {
+      "main": [
+        [
+          {
+            "node": "Filter Building Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Building Issues": {
+      "main": [
+        [
+          {
+            "node": "Get Runner Task Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Runner Task Status": {
+      "main": [
+        [
+          {
+            "node": "Validate Runner Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Runner Status": {
+      "main": [
+        [
+          {
+            "node": "Get Runner Issue Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Runner Status": {
+      "main": [
+        [
+          {
+            "node": "Check Question Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Error Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Runner Question": {
+      "main": [
+        [
+          {
+            "node": "Set Waiting for You",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Runner Error": {
+      "main": [
+        [
+          {
+            "node": "Set Runner Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Runner Issue Comments": {
+      "main": [
+        [
+          {
+            "node": "Prepare Runner Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Question Exists": {
+      "main": [
+        [
+          {
+            "node": "Set Waiting for You",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Runner Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Runner Status": {
+      "main": [
+        [
+          {
+            "node": "Route Runner Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Error Exists": {
+      "main": [
+        [
+          {
+            "node": "Set Runner Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Runner Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -681,6 +1257,5 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "nodeGroups": [],
-  "tags": []
+  "pinData": {}
 }

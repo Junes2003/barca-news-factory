@@ -15,8 +15,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        0,
-        0
+        -240,
+        224
       ],
       "id": "5cc1643e-d562-4dbc-89d1-bbac17605d74",
       "name": "Schedule Trigger"
@@ -44,8 +44,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        672,
-        0
+        1248,
+        864
       ],
       "id": "62cb14d3-5279-4dc5-9bc3-599363c57703",
       "name": "Get Approved Issues"
@@ -88,8 +88,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        896,
-        0
+        1440,
+        864
       ],
       "id": "3b2a551b-52eb-4380-b799-98cd655c3366",
       "name": "Check Issue Owner"
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2016,
-        0
+        2640,
+        1200
       ],
       "id": "06cb0d23-8d1f-4e14-818e-0861615fceb5",
       "name": "Set Building"
@@ -137,8 +137,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        224,
-        0
+        848,
+        864
       ],
       "id": "3b2ffe66-3dd1-4458-bf39-8b85d51ead41",
       "name": "Get Active Issues",
@@ -151,8 +151,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        0
+        1040,
+        864
       ],
       "id": "426e98ae-7015-4da4-9525-1e19858125f8",
       "name": "Check Active Tasks"
@@ -162,8 +162,8 @@
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
       "position": [
-        1120,
-        0
+        1648,
+        864
       ],
       "id": "88b46da6-b30a-4a7a-b452-2e7db6d84d00",
       "name": "Select One Issue"
@@ -195,8 +195,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1344,
-        0
+        2048,
+        1200
       ],
       "id": "f7031957-8d70-43da-99c1-f766eca64501",
       "name": "Get Existing PR",
@@ -209,8 +209,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1568,
-        0
+        2240,
+        1200
       ],
       "id": "396d4a44-c0d7-45d5-bff5-9dcfe2e750e0",
       "name": "Prepare Build Context"
@@ -235,187 +235,595 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1792,
-        0
+        2448,
+        1200
       ],
       "id": "19ddf926-9e5a-4f41-be9a-258d67798547",
       "name": "Save Build Context"
     },
     {
       "parameters": {
-        "content": "## 1. Automatisk start\nKører hvert andet minut.",
-        "height": 150,
-        "width": 210,
+        "url": "http://host.docker.internal:3001/health",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        864
+      ],
+      "id": "5341e949-8052-4bd9-bd6e-72f205e547b5",
+      "name": "Check Runner Health"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "15a4f22b-84dc-4b67-9140-38817165315a",
+              "leftValue": "={{ $json.status === 'ok' && $json.busy === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        864
+      ],
+      "id": "175115cc-2eff-4be1-8061-43a5f9c269a9",
+      "name": "Check Runner Available"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        864
+      ],
+      "id": "a291dfbd-5f47-49c5-b0bc-31e18db17cd3",
+      "name": "Get Issue Comments",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3001/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  issueNumber: $('Prepare Task Specification').first().json.issueNumber,\n  title: $('Prepare Task Specification').first().json.title,\n  specification: $('Prepare Task Specification').first().json.specification\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2848,
+        1200
+      ],
+      "id": "4f69d6ad-313c-487c-b39a-825513851384",
+      "name": "Send Task to Runner",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const issue=$('Select One Issue').first().json;\nconst all=$input.all().map(x=>x.json).filter(c=>c&&typeof c.body==='string');\nconst ordered=all.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||Number(a.id)-Number(b.id));\nconst isAfter=(a,b)=>new Date(a.created_at)>new Date(b.created_at)||(a.created_at===b.created_at&&Number(a.id)>Number(b.id));\nconst specs=ordered.filter(c=>c.user?.login==='Junes2003'&&c.body.trimStart().startsWith('<!-- factory-ai -->'));\nconst spec=specs.at(-1);if(!spec)throw new Error('No AI specification found for this issue');\nconst questions=ordered.filter(c=>c.body.trimStart().startsWith('<!-- factory-runner-question -->'));\nconst laterQs=questions.filter(q=>isAfter(q,spec)),firstQ=laterQs[0],latestQ=laterQs.at(-1);\nconst human=c=>c.user?.login==='Junes2003'&&!c.body.trimStart().startsWith('<!-- factory-');\nconst refinements=ordered.filter(c=>isAfter(c,spec)&&human(c)&&(!firstQ||!isAfter(c,firstQ)));\nconst replies=latestQ?ordered.filter(c=>isAfter(c,latestQ)&&human(c)&&c.body.trim().length>0):[];\nconst specification=['Original approved specification:',issue.body||'','','Latest approved AI refinement:',spec.body.replace('<!-- factory-ai -->','').trim(),'','Refinement comments (before coding-stage clarification):',refinements.length?refinements.map(c=>c.body.trim()).join('\\n\\n'):'None.','','Coding-stage clarification question:',latestQ?latestQ.body.replace('<!-- factory-runner-question -->','').trim():'None.','','Owner replies to the latest coding-stage question:',replies.length?replies.map(c=>c.body.trim()).join('\\n\\n'):'None.'].join('\\n');\nreturn [{json:{...issue,issueNumber:issue.number,title:issue.title,specification,specificationCommentId:spec.id,codingQuestionCommentId:latestQ?.id??null,codingOwnerReplyCount:replies.length,refinementCommentCount:refinements.length}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        864
+      ],
+      "id": "6b8efe8f-3887-4781-b138-61e7942c4ec9",
+      "name": "Prepare Task Specification"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:3001/tasks/' + $('Prepare Task Specification').first().json.issueNumber }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3040,
+        1200
+      ],
+      "id": "11965ef3-811a-4726-b204-d84876928920",
+      "name": "Check Runner Task",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ddad6e89-1799-4786-8b44-4483c1fe1787",
+              "leftValue": "={{    $json.issueNumber === $('Prepare Task Specification').first().json.issueNumber &&   $json.specification === $('Prepare Task Specification').first().json.specification &&   ['accepted', 'running', 'completed', 'waiting_for_you', 'stuck'].includes($json.status) &&   new Date($json.startedAt).getTime() >= new Date($('Set Building').first().json.updated_at).getTime() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3248,
+        1200
+      ],
+      "id": "2e9a3cc9-b76b-43d3-bfaf-718bb4682368",
+      "name": "Validate Runner Task"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Prepare Task Specification').first().json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"Stuck\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3376,
+        1520
+      ],
+      "id": "a3e03cc8-2030-4cd0-8a9e-46200d3b28c2",
+      "name": "Set Dispatch Stuck"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Junes2003/barca-news-factory/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "labels",
+              "value": "Waiting for you"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "id": "cad6d161-de77-4d51-a86e-aeccf21e6fa6",
+      "name": "Get Waiting Issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        224
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "963739b3-aa4c-4f2a-9056-8c21586c1516",
+      "name": "Loop Over Waiting Issues",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.comments_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "id": "4349b93a-50b8-48b2-98bd-739ca825b397",
+      "name": "Get Waiting Issue Comments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        224
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const issue=$('Loop Over Waiting Issues').item.json;\nconst comments=$input.all().map(x=>x.json).filter(c=>c&&typeof c.body==='string').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||Number(a.id)-Number(b.id));\nconst q=comments.filter(c=>c.body.trimStart().startsWith('<!-- factory-runner-question -->')).at(-1);\nconst replies=q?comments.filter(c=>{const after=new Date(c.created_at)>new Date(q.created_at)||(c.created_at===q.created_at&&Number(c.id)>Number(q.id));const body=c.body.trim();return after&&c.user?.login==='Junes2003'&&body.length>0&&!body.trimStart().startsWith('<!-- factory-');}):[];\nreturn [{json:{...issue,hasOwnerReply:replies.length>0,ownerReplyCount:replies.length}}];"
+      },
+      "id": "5a3c2f16-cfd9-4687-8943-0b0cb5f17944",
+      "name": "Detect Waiting Owner Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": "",
+              "id": "8cd0cf20-3a57-44e0-96d3-b783344e2c72",
+              "leftValue": "={{ $json.hasOwnerReply === true }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7125327-544e-4086-a412-d233ab10f7c7",
+      "name": "Has Waiting Owner Reply",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "id": "61210395-8a85-4ded-9efb-73bf767b39bf",
+      "name": "Recheck Waiting Issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": "",
+              "id": "1eb641b6-70eb-4cf6-aef0-e9207feb25ae",
+              "leftValue": "={{ $json.state === 'open' && $json.user?.login === 'Junes2003' && $json.pull_request === undefined && ($json.labels ?? []).some(label => label.name === 'Waiting for you') }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f232dca2-dc4d-4b9c-9616-ea00efeee88b",
+      "name": "Still Open and Waiting",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"labels\":[\"Approved\"]}",
+        "options": {}
+      },
+      "id": "fd56a2aa-1825-4f82-9d5a-d670ffd5b43b",
+      "name": "Approve Owner Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1984,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const issues=$input.all().map(item=>item.json).filter(issue=>\n  issue && issue.user?.login==='Junes2003' && issue.pull_request===undefined\n);\nreturn issues.length ? issues.map(json=>({json})) : [{json:{_skipWaitingIssue:true}}];"
+      },
+      "id": "7fc84f9b-64ee-47d2-aa29-6300b197f7ff",
+      "name": "Prepare Waiting Issue Scan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": "",
+              "id": "09874061-118f-4f7c-9823-0ff0061a0cc2",
+              "leftValue": "={{ $json._skipWaitingIssue !== true }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2749f2a1-2da9-4637-8dac-dc9c442616db",
+      "name": "Is Waiting Issue Candidate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Registrering af ejersvar\r\nFinder ejersvar efter det seneste runner-spørgsmål og genåbner kun issues, der stadig afventer ejeren.",
+        "height": 520,
+        "width": 2540
+      },
+      "id": "2d6e2839-9e96-4d13-b530-7a3596ec77c7",
+      "name": "Owner Reply Resume Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Opgavevalg og specifikation\r\nVælger én godkendt opgave og samler specifikation, raffinering samt seneste spørgsmål og svar til runneren.",
+        "height": 330,
+        "width": 1020,
         "color": 5
       },
+      "id": "eb6da91c-fd1c-49de-a7bb-e7e5b3cc0c3e",
+      "name": "Clarification Context Notes",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -65,
-        -220
-      ],
-      "id": "cf020000-0000-4000-8000-000000000001",
-      "name": "Sticky Note 1"
+        1232,
+        768
+      ]
     },
     {
       "parameters": {
-        "content": "## 2. Kontrollér aktive opgaver\nHenter åbne issues og stopper, hvis ejeren har Building, Waiting for you eller Stuck.",
-        "height": 160,
-        "width": 440,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        160,
-        160
-      ],
-      "id": "cf020000-0000-4000-8000-000000000002",
-      "name": "Sticky Note 2"
-    },
-    {
-      "parameters": {
-        "content": "## 3. Find godkendte opgaver\nHenter Approved-issues og filtrerer på ejer. Pull Requests ignoreres.",
-        "height": 150,
-        "width": 440,
-        "color": 7
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        610,
-        -220
-      ],
-      "id": "cf020000-0000-4000-8000-000000000003",
-      "name": "Sticky Note 3"
-    },
-    {
-      "parameters": {
-        "content": "## 4. Vælg én opgave\nBegrænser start til én opgave pr. kørsel.",
-        "height": 150,
-        "width": 215,
+        "content": "## 2. Runner og kapacitetskontrol\r\nKontrollerer runnerens helbred, ledighed og aktive opgaver før opgavevalg.",
+        "height": 330,
+        "width": 850,
         "color": 5
       },
+      "id": "16e06de9-d40d-428f-a25d-cc18b98dd091",
+      "name": "Section 2 - Runner capacity",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1045,
-        160
-      ],
-      "id": "cf020000-0000-4000-8000-000000000004",
-      "name": "Sticky Note 4"
+        368,
+        768
+      ]
     },
     {
       "parameters": {
-        "content": "## 7. Start opgaven\nOpdaterer status til Building efter Build Context er gemt.",
-        "height": 150,
-        "width": 220,
-        "color": 7
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1920,
-        -220
-      ],
-      "id": "cf020000-0000-4000-8000-000000000005",
-      "name": "Sticky Note 5"
-    },
-    {
-      "parameters": {
-        "content": "## 5. Find eksisterende PR\nFinder åben PR for issue-N og klargør dens aktuelle commit-SHA. Nye opgaver har ingen tidligere SHA.",
-        "height": 150,
-        "width": 440,
+        "content": "## 4. Automatisk implementering\r\nBevarer PR- og build-context, starter runneren og validerer opgaveaccept.",
+        "height": 330,
+        "width": 1460,
         "color": 4
       },
+      "id": "147ff531-4be7-4e4c-b1bc-54148995383c",
+      "name": "Section 4 - Automatic implementation",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1270,
-        -220
-      ],
-      "id": "22000000-0000-4000-8000-000000000001",
-      "name": "Sticky Note 6"
+        2032,
+        1120
+      ]
     },
     {
       "parameters": {
-        "content": "## 6. Gem Build Context\nGemmer PR-nummer, tidligere SHA og revision som teknisk kommentar før Building.",
-        "height": 150,
-        "width": 380,
-        "color": 4
+        "content": "## 5. Fejlhåndtering\r\nFejlet eller ugyldig runner-dispatch markeres som Stuck.",
+        "height": 300,
+        "width": 600,
+        "color": 3
       },
+      "id": "fa50b906-e34d-4f80-9fef-c06a4c8cf7da",
+      "name": "Section 5 - Dispatch errors",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1710,
-        160
-      ],
-      "id": "22000000-0000-4000-8000-000000000002",
-      "name": "Sticky Note 7"
+        2864,
+        1504
+      ]
     }
   ],
-  "pinData": {},
   "connections": {
-    "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "Get Active Issues",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Approved Issues": {
-      "main": [
-        [
-          {
-            "node": "Check Issue Owner",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Check Issue Owner": {
-      "main": [
-        [
-          {
-            "node": "Select One Issue",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Active Issues": {
-      "main": [
-        [
-          {
-            "node": "Check Active Tasks",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Check Active Tasks": {
-      "main": [
-        [
-          {
-            "node": "Get Approved Issues",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Select One Issue": {
       "main": [
         [
           {
-            "node": "Get Existing PR",
+            "node": "Get Issue Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Issue Comments": {
+      "main": [
+        [
+          {
+            "node": "Prepare Task Specification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Waiting Owner Reply": {
+      "main": [
+        [
+          {
+            "node": "Recheck Waiting Issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Waiting Owner Reply": {
+      "main": [
+        [
+          {
+            "node": "Has Waiting Owner Reply",
             "type": "main",
             "index": 0
           }
@@ -433,11 +841,209 @@
         ]
       ]
     },
+    "Get Active Issues": {
+      "main": [
+        [
+          {
+            "node": "Check Active Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Waiting Issues": {
+      "main": [
+        [
+          {
+            "node": "Prepare Waiting Issue Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Prepare Build Context": {
       "main": [
         [
           {
             "node": "Save Build Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Task Specification": {
+      "main": [
+        [
+          {
+            "node": "Get Existing PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Runner Task": {
+      "main": [
+        [
+          {
+            "node": "Validate Runner Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Dispatch Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Building": {
+      "main": [
+        [
+          {
+            "node": "Send Task to Runner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Waiting Issue Scan": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Runner Available": {
+      "main": [
+        [
+          {
+            "node": "Get Active Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Waiting Issues": {
+      "main": [
+        [
+          {
+            "node": "Is Waiting Issue Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Runner Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Waiting Issue Candidate": {
+      "main": [
+        [
+          {
+            "node": "Get Waiting Issue Comments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Owner Reply": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Issues": {
+      "main": [
+        [
+          {
+            "node": "Check Issue Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Task to Runner": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Check Runner Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Issue Owner": {
+      "main": [
+        [
+          {
+            "node": "Select One Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Waiting Issue Comments": {
+      "main": [
+        [
+          {
+            "node": "Detect Waiting Owner Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Active Tasks": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Issues",
             "type": "main",
             "index": 0
           }
@@ -454,6 +1060,58 @@
           }
         ]
       ]
+    },
+    "Validate Runner Task": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Set Dispatch Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Runner Health": {
+      "main": [
+        [
+          {
+            "node": "Check Runner Available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck Waiting Issue": {
+      "main": [
+        [
+          {
+            "node": "Still Open and Waiting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Open and Waiting": {
+      "main": [
+        [
+          {
+            "node": "Approve Owner Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Waiting Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -461,6 +1119,5 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "nodeGroups": [],
-  "tags": []
+  "pinData": {}
 }

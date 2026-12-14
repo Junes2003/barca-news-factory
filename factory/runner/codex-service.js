@@ -2,6 +2,7 @@ const { spawn, execFile } = require('node:child_process');
 const path = require('node:path');
 
 const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000;
+const TASKKILL_TIMEOUT_MS = 15 * 1000;
 
 function parseAgentResponse(stdout) {
   const events = stdout
@@ -56,7 +57,8 @@ function createAgentEnvironment() {
     'GITHUB_TOKEN',
     'GH_TOKEN',
     'GH_ENTERPRISE_TOKEN',
-    'GITHUB_ENTERPRISE_TOKEN'
+    'GITHUB_ENTERPRISE_TOKEN',
+    'N8N_API_KEY'
   ];
 
   return Object.fromEntries(
@@ -131,10 +133,14 @@ function runCodex(
     const timer = setTimeout(() => {
       timedOut = true;
 
-      console.error('Codex execution timed out');
+      console.error(
+        `Codex timeout reached after ${timeoutMs} ms; processId=${child.pid ?? 'unavailable'}`
+      );
 
       termination = new Promise(finish => {
         if (!child.pid) {
+          processError = 'Process termination failed: agent process ID is unavailable';
+          console.error(processError);
           finish();
           return;
         }
@@ -142,13 +148,25 @@ function runCodex(
         execFile(
           'taskkill.exe',
           ['/PID', String(child.pid), '/T', '/F'],
-          { windowsHide: true },
+          {
+            windowsHide: true,
+            timeout: TASKKILL_TIMEOUT_MS
+          },
           error => {
             if (error) {
-              processError =
-                `Process termination failed: ${error.message}`;
+              const timeoutMessage = error.code === 'ETIMEDOUT'
+                ? `taskkill timed out after ${TASKKILL_TIMEOUT_MS} ms`
+                : `taskkill failed: ${error.message}`;
 
-              console.error(processError);
+              processError = `Process termination failed: ${timeoutMessage}`;
+
+              console.error(
+                `${processError}; processId=${child.pid}`
+              );
+            } else {
+              console.log(
+                `Process termination succeeded: processId=${child.pid}`
+              );
             }
 
             finish();

@@ -9,6 +9,7 @@ process.env.GITHUB_TOKEN = 'fake-github-token';
 process.env.GH_TOKEN = 'fake-gh-token';
 process.env.GH_ENTERPRISE_TOKEN = 'fake-enterprise-token';
 process.env.GITHUB_ENTERPRISE_TOKEN = 'fake-github-enterprise-token';
+process.env.N8N_API_KEY = 'fake-n8n-api-key';
 process.env.RUNNER_TEST_VARIABLE = 'allowed-value';
 
 const agentEnv = createAgentEnvironment();
@@ -18,7 +19,8 @@ const blockedVariables = [
   'GITHUB_TOKEN',
   'GH_TOKEN',
   'GH_ENTERPRISE_TOKEN',
-  'GITHUB_ENTERPRISE_TOKEN'
+  'GITHUB_ENTERPRISE_TOKEN',
+  'N8N_API_KEY'
 ];
 
 for (const variable of blockedVariables) {

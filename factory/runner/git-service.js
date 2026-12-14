@@ -2,6 +2,8 @@ const { execFile } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
+const GIT_COMMAND_TIMEOUT_MS = 2 * 60 * 1000;
+
 function runGit(args, cwd) {
   return new Promise((resolve, reject) => {
     execFile(
@@ -10,10 +12,17 @@ function runGit(args, cwd) {
       {
         cwd,
         windowsHide: true,
-        maxBuffer: 10 * 1024 * 1024
+        maxBuffer: 10 * 1024 * 1024,
+        timeout: GIT_COMMAND_TIMEOUT_MS
       },
       (error, stdout, stderr) => {
         if (error) {
+          if (error.code === 'ETIMEDOUT') {
+            return reject(
+              new Error(`Git command timed out after ${GIT_COMMAND_TIMEOUT_MS} ms`)
+            );
+          }
+
           return reject(
             new Error(stderr.trim() || error.message)
           );
