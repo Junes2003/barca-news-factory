@@ -171,3 +171,5 @@ test('no-results message appears when nothing matches', () => {
   assert.match(page.noStories.textContent, /No stories match/);
   assert.match(page.status.textContent, /0 stories/);
 });
+
+// Temporary Flagged detection test; do not merge.
