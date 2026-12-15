@@ -1,30 +1,61 @@
 # Barça News Factory
 
-Et individuelt eksamensprojekt: en menneskestyret softwarefabrik, der omsætter GitHub-issues til pull requests, som ejeren gennemgår. Barça News er et uofficielt fan-website om FC Barcelona.
+Mit individuelle eksamensprojekt om AI og automatisering. Jeg har bygget en software factory, der omsætter GitHub-issues til pull requests. Som case bruger jeg en uofficiel nyhedshjemmeside om FC Barcelona.
+
+## Hvordan fungerer det?
+
+1. Jeg opretter et issue på GitHub.
+2. n8n omskriver idéen til en specifikation.
+3. Jeg godkender opgaven.
+4. Runneren starter agenten og kontrollerer ændringerne.
+5. Hvis verifikationen består, oprettes en pull request, som jeg selv gennemgår og merger.
+
+Ved spørgsmål eller fejl bliver opgaven markeret som Waiting for you eller Stuck. Der merges aldrig automatisk.
 
 ## Status
 
 | Del | Status |
 |---|---|
-| Workflow 01 – raffinering | Implementeret; manuelle test beskrevet |
-| Workflow 02 – opgavestart | Integreret med runner; automatiske tests beskrevet |
-| Workflow 03 – PR og runnerstatus | Integreret; automatiske tests beskrevet |
-| Basic B – lokal runner | Implementeret; se [runnervejledningen](factory/runner/README.md) og [testoversigten](docs/basic-b-evaluation.md) |
-| Advanced – uafhængig verifikation | Implementeret og testet; se [evalueringen](docs/advanced-verification-evaluation.md) |
-| Docker-isolation | Ikke implementeret; host-baseret verifikation er ikke en sikkerhedssandbox |
-| App-issues løst fra start til PR | 2 af 5; Basic B-integrationstests tæller ikke som app-runs |
+| Basic A | Implementeret og afprøvet |
+| Basic B | Implementeret og afprøvet |
+| Advanced – uafhængig verifikation | Implementeret og testet |
+| Advanced – Docker-isolation | Implementeret lokalt; 28 regressionstests bestået, fuld integrationstest afventer |
+| Flagged-label | Mangler |
+| Gennemførte app-opgaver | 4 af 5 |
 
-## Sådan arbejder fabrikken
+Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separat testcontainer. Koden til denne ændring er endnu ikke merget til main. Den eksisterende runner på main bruger Codex CLI.
 
-Ejeren opretter et issue. Workflow 01 laver et forslag til specifikation, som ejeren kan kommentere og godkende. Workflow 02 sender ét godkendt issue ad gangen til runneren. Runneren opretter en worktree og branchen `issue-N`, starter Codex, kontrollerer ændringerne, committer og pusher kun ændringer i `app/` og opretter eller genbruger en pull request. Workflow 03 følger runnerstatus og pull requesten.
+## App-opgaver
 
-En agent kan bede om afklaring. Issue får status `Waiting for you`; et nyt ejersvar genoptager opgaven automatisk. Fejl og timeout giver `Stuck`. Ejeren gennemgår og merger selv pull requesten. Fabrikken merger aldrig automatisk.
+| Issue | Funktion | Resultat |
+|---|---|---|
+| [#2](https://github.com/Junes2003/barca-news-factory/issues/2) | Forside | [PR #19](https://github.com/Junes2003/barca-news-factory/pull/19) |
+| [#5](https://github.com/Junes2003/barca-news-factory/issues/5) | Artikelvisning | [PR #20](https://github.com/Junes2003/barca-news-factory/pull/20) |
+| [#26](https://github.com/Junes2003/barca-news-factory/issues/26) | Kategorifilter | [PR #27](https://github.com/Junes2003/barca-news-factory/pull/27) |
+| [#33](https://github.com/Junes2003/barca-news-factory/issues/33) | Søgning | [PR #34](https://github.com/Junes2003/barca-news-factory/pull/34) |
+| [#45](https://github.com/Junes2003/barca-news-factory/issues/45) | Back to top | Afventer resultat |
+
+Sorteringsopgaven [#44](https://github.com/Junes2003/barca-news-factory/issues/44) blev lukket uden implementering og bruges i evalueringen.
+
+## Dokumentation
+
+- [Basic B – arkitektur](docs/architecture.md)
+- [Advanced – arkitektur](docs/advanced-architecture.md)
+- [Specifikationsskabelon](factory/prompts/specification-template.md)
+- [AI-prompt](factory/prompts/refinement-prompt.md)
+- [Basic B – evaluering](docs/basic-b-evaluation.md)
+- [Uafhængig verifikation](docs/advanced-verification-evaluation.md)
+- [Docker-isolation – evaluering](docs/advanced-isolation-evaluation.md)
+- [Roadmap](docs/roadmap.md)
 
 ## Kom i gang
 
-1. Importér og konfigurer de tre inaktive workflows efter [workflowvejledningen](factory/workflows/README.md).
-2. Installér og start den lokale runner efter [runnervejledningen](factory/runner/README.md).
-3. Gennemgå [arkitekturen](docs/architecture.md), [roadmap](docs/roadmap.md) og [Basic B-testene](docs/basic-b-evaluation.md).
-4. Læs [evalueringen af uafhængig verifikation](docs/advanced-verification-evaluation.md).
+Åbn `app/index.html` i en browser for at se hjemmesiden.
 
-Brug aldrig rigtige tokens i Git eller dokumentation. `.env` er lokal og ignoreret af Git; `.env.example` indeholder kun en falsk pladsholder. Brug fiktive nyheder eller indhold med passende licens.
+For at køre factoryen på main:
+
+1. Følg [workflowvejledningen](factory/workflows/README.md) for at importere og konfigurere n8n.
+2. Følg [runnervejledningen](factory/runner/README.md) for at starte runneren.
+3. Opret et issue og godkend specifikationen.
+
+Tokens og credentials skal holdes lokalt og må ikke lægges på GitHub.
