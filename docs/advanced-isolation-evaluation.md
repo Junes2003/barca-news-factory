@@ -20,10 +20,20 @@ Ved første forsøg meldte agenten `done`, men havde ikke ændret nogen filer. D
 
 Jeg tilføjede derefter en kontrol af filernes indhold (SHA-256) i agenten. Hvis agenten melder done uden faktiske ændringer, får den besked på at fortsætte. Runnerens egen kontrol er bevaret. Alle 28 regressionstests bestod igen, men den nye kontrol mangler stadig at blive bekræftet i en rigtig agentkørsel.
 
+Ved andet forsøg stoppede agenten med HTTP 502. Ollama-loggen viste HTTP 500 efter præcis 10 minutter. Ingen PR blev oprettet.
+
 [Issue #45](https://github.com/Junes2003/barca-news-factory/issues/45)
 
 ## Begrænsninger
 
-Den lokale model arbejder langsomt og har begrænset kontekst. Beståede regressionstests beviser ikke alene, at en ny funktion er implementeret korrekt. Fejlede worktrees og containere efter nedbrud kan kræve manuel oprydning. Flagged-label mangler stadig.
+Den lokale model arbejder langsomt og har begrænset kontekst. Beståede regressionstests beviser ikke alene, at en ny funktion er implementeret korrekt. Fejlede worktrees og containere efter nedbrud kan kræve manuel oprydning. Den fulde Flagged-integration gennem n8n er endnu ikke testet.
 
 [Arkitektur](advanced-architecture.md)
+
+## Flagged – praktisk test
+
+Jeg testede kontrollen på [PR #46](https://github.com/Junes2003/barca-news-factory/pull/46), hvor kun en kommentar i en eksisterende testfil blev tilføjet. Kontrollen tilføjede automatisk Flagged og en sikkerhedsadvarsel. Alle 28 regressionstests bestod. Test-PR'en blev lukket uden merge.
+
+[Screenshot](images/advanced-flagged-test.png)
+
+PR-kontrollen blev kørt direkte fra PowerShell; den fulde n8n-integration mangler at blive afprøvet. Advanced-koden er endnu ikke merget til main.
