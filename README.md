@@ -20,7 +20,7 @@ Ved spørgsmål eller fejl bliver opgaven markeret som Waiting for you eller Stu
 | Basic B | Implementeret og afprøvet |
 | Advanced – uafhængig verifikation | Implementeret og testet |
 | Advanced – Docker-isolation | Implementeret lokalt; 28 regressionstests bestået, fuld integrationstest afventer |
-| Flagged-label | Mangler |
+| Flagged-label | Implementeret lokalt; PR-test bestået ([#46](https://github.com/Junes2003/barca-news-factory/pull/46)) |
 | Gennemførte app-opgaver | 4 af 5 |
 
 Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separat testcontainer. Koden til denne ændring er endnu ikke merget til main. Den eksisterende runner på main bruger Codex CLI.
@@ -33,7 +33,7 @@ Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separ
 | [#5](https://github.com/Junes2003/barca-news-factory/issues/5) | Artikelvisning | [PR #20](https://github.com/Junes2003/barca-news-factory/pull/20) |
 | [#26](https://github.com/Junes2003/barca-news-factory/issues/26) | Kategorifilter | [PR #27](https://github.com/Junes2003/barca-news-factory/pull/27) |
 | [#33](https://github.com/Junes2003/barca-news-factory/issues/33) | Søgning | [PR #34](https://github.com/Junes2003/barca-news-factory/pull/34) |
-| [#45](https://github.com/Junes2003/barca-news-factory/issues/45) | Back to top | Afventer resultat |
+| [#45](https://github.com/Junes2003/barca-news-factory/issues/45) | Back to top | Stuck; modelkald fejlede ved 10 minutter |
 
 Sorteringsopgaven [#44](https://github.com/Junes2003/barca-news-factory/issues/44) blev lukket uden implementering og bruges i evalueringen.
 
