@@ -25,6 +25,6 @@ flowchart TD
 
 ## Status
 
-28 automatiske regressionstests er bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom Flagged-label og merge af Advanced-koden.
+28 automatiske regressionstests er bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom merge af Advanced-koden. Flagged er implementeret lokalt, og PR-kontrollen er testet på [#46](https://github.com/Junes2003/barca-news-factory/pull/46).
 
 [Evaluering af Docker-isolation](advanced-isolation-evaluation.md) · [Tidligere Basic B-arkitektur](architecture.md)
