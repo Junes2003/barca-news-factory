@@ -57,6 +57,8 @@ Git- og GitHub-testene ændrer eksterne Git-data; kør dem kun, når det er tils
 
 ## Begrænsninger og oprydning
 
+Den uafhængige app-testproces får kun en lille liste nødvendige systemvariabler og ikke runnerens credentials. Appens JavaScript bliver dog evalueret i Node.js `vm` af testsuiten. Node dokumenterer ikke `vm` som en sikkerhedsgrænse; den må derfor ikke betragtes som isolation mod ondsindet app-kode. Fuld isolation implementeres separat.
+
 Taskstatus ligger i en `Map` i runnerens hukommelse. En genstart mister status, og to runner-processer deler ikke lås. Runneren kan derfor ikke sikkert genoptage alle afbrudte forløb efter genstart. Worktrees bevares efter fejl til undersøgelse; kontrollér først, at agentprocessen er stoppet og ændringerne ikke skal gemmes, og fjern derefter den relevante worktree manuelt med Git. Automatisk oprydning efter runnernedbrud er ikke implementeret.
 
 Se [Basic B-testoversigten](../../docs/basic-b-evaluation.md) for issue-testene og timeoutforløbet.

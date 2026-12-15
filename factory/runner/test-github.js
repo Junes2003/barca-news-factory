@@ -11,6 +11,7 @@ const {
   findExistingPR,
   createOrReusePR
 } = require('./github-service');
+const { captureBaseline, verifyChanges } = require('./verification-service');
 
 const repoPath = path.resolve(__dirname, '../..');
 
@@ -33,6 +34,8 @@ async function test() {
     repoPath
   );
 
+  const baseline = await captureBaseline(workspace.worktreePath, issueNumber);
+
   await fs.writeFile(
     path.join(
       workspace.worktreePath,
@@ -43,15 +46,24 @@ async function test() {
     'utf8'
   );
 
+  const verification = await verifyChanges({
+    issueNumber,
+    worktreePath: workspace.worktreePath,
+    baseline
+  });
+  if (!verification.passed) throw new Error(verification.violations.join('; '));
+
   const gitResult = await commitAndPush(
     issueNumber,
-    workspace.worktreePath
+    workspace.worktreePath,
+    verification
   );
 
   console.log('Git result:', gitResult);
 
   const task = {
     issueNumber,
+    worktreePath: workspace.worktreePath,
     title: 'Temporary automated PR test',
     gitResult,
     agentResponse: {
@@ -59,7 +71,8 @@ async function test() {
       summary: 'Updated the temporary test file to verify PR reuse.',
       question: '',
       tests: []
-    }
+    },
+    verification
   };
 
   const pr = await createOrReusePR(

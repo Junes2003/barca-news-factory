@@ -1,6 +1,7 @@
 const { execFile } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs/promises');
+const { assertCurrentVerification, assertCurrentContentFingerprint } = require('./verification-service');
 
 const GIT_COMMAND_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -32,6 +33,20 @@ function runGit(args, cwd) {
       }
     );
   });
+}
+
+async function assertStagedMatchesVerification(verification, worktreePath) {
+  const staged = (await runGit(['diff', '--cached', '--name-only', '-z'], worktreePath))
+    .split('\0').filter(Boolean).sort();
+  const verified = [...new Set(verification.changes.map(change => change.file))].sort();
+  if (JSON.stringify(staged) !== JSON.stringify(verified)) {
+    throw new Error('Staged files do not match independently verified changes');
+  }
+  try {
+    await runGit(['diff', '--quiet', '--'], worktreePath);
+  } catch {
+    throw new Error('Staged contents do not match independently verified contents');
+  }
 }
 
 async function prepareWorktree(issueNumber, repoPath) {
@@ -101,10 +116,12 @@ async function removeWorktree(worktreePath, repoPath) {
   );
 }
 
-async function commitAndPush(issueNumber, worktreePath) {
+async function commitAndPush(issueNumber, worktreePath, verification) {
   if (!Number.isSafeInteger(issueNumber) || issueNumber <= 0) {
     throw new Error('Invalid issue number');
   }
+
+  await assertCurrentVerification(verification, issueNumber, worktreePath);
 
   const branch = `issue-${issueNumber}`;
 
@@ -144,6 +161,14 @@ async function commitAndPush(issueNumber, worktreePath) {
     throw new Error('Unexpected staged files');
   }
 
+  await assertCurrentContentFingerprint(
+    verification,
+    worktreePath,
+    verification.changes
+  );
+
+  await assertStagedMatchesVerification(verification, worktreePath);
+
   await runGit(
     ['commit', '-m', `Implement issue #${issueNumber}`],
     worktreePath
@@ -170,5 +195,6 @@ module.exports = {
   runGit,
   prepareWorktree,
   removeWorktree,
+  assertStagedMatchesVerification,
   commitAndPush
 };

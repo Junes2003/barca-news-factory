@@ -20,7 +20,7 @@ flowchart TD
 
 Workflow 02 og 03 kører efter en tidsplan på to minutter. Workflow 02 kontrollerer runnerens `/health`, vælger én godkendt opgave og sender issue-nummer, titel og specifikation til `POST /tasks`. Runneren svarer med det samme og gemmer taskstatus i hukommelsen. Workflow 03 henter status fra `GET /tasks/:issueNumber`.
 
-Runneren bruger en separat worktree uden for hovedarbejdsområdet. Codex arbejder i `workspace-write`, men runneren accepterer kun ændringer under `app/`. Runneren laver commit og push og bruger GitHub CLI til at oprette eller genbruge en PR. Ejeren foretager QA og merger. Ingen automatisk merge.
+Runneren bruger en separat worktree uden for hovedarbejdsområdet. Codex arbejder i `workspace-write`, men runneren accepterer kun ændringer under `app/`. Før commit registrerer runneren en Git-baseline, kontrollerer filændringer og indholdshashes og kører de seks faste app-tests fra runnerens repository mod worktree-appen. En gyldig verifikation er knyttet til taskens issue, worktree og baseline. Testprocessen arver ikke runnerens credentials. Verifikation og tests kører på værten; dette er ikke en sikkerhedssandbox. Docker-isolation er ikke implementeret. Runneren laver kun commit, push og PR efter bestået verifikation. Ejeren foretager QA og merger. Ingen automatisk merge. Se [evalueringen](advanced-verification-evaluation.md).
 
 ## Statusser
 
@@ -42,4 +42,4 @@ Runner API kræver et bearer-token og lytter på `127.0.0.1:3001`. Tokenet skal 
 
 Runneren beskytter kun mod parallelle tasks i samme proces. Der er ingen vedvarende taskdatabase eller lås mellem processer. Efter fejl bevares worktree til undersøgelse, så ejeren skal rydde op manuelt, når seje processer og ændringer er kontrolleret. Git- og GitHub-handlinger før en fejl kan allerede være udført; genoptagelse er ikke transaktionel.
 
-Basic B er implementeret og integrationstestet på de nævnte issues; testregistreringen er i [Basic B-testoversigten](basic-b-evaluation.md). Ikke alle fejl-, samtidigheds- og genstartsforløb er dermed dækket. Advanced-funktioner som isoleret agent, uafhængig testverifikation og netværksbegrænsning er stadig planlagt og ikke verificeret.
+Basic B er implementeret og integrationstestet på de nævnte issues; testregistreringen er i [Basic B-testoversigten](basic-b-evaluation.md). Uafhængig verifikation er implementeret og afprøvet med et fejlet og et bestået forløb. Ikke alle fejl-, samtidigheds- og genstartsforløb er dermed dækket. Docker-isolation og netværksbegrænsning er ikke implementeret.

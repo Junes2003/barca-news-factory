@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "npm run test:safe",
-    "test:safe": "node test-environment.js",
+    "test:safe": "node test-environment.js && node --test test-verification.js",
+    "test:app": "node ../verification/run-tests.js",
     "test:manual:codex": "node test-codex.js",
     "test:manual:timeout": "node test-timeout.js",
     "test:manual:git": "node test-git.js",

@@ -4,6 +4,10 @@ const crypto = require('node:crypto');
 
 const { runCodex } = require('./codex-service');
 const { createOrReusePR } = require('./github-service');
+const {
+  captureBaseline,
+  verifyChanges
+} = require('./verification-service');
 
 const {
   runGit,
@@ -88,6 +92,10 @@ async function executeTask(task) {
 
     task.branch = workspace.branch;
     task.worktreePath = workspace.worktreePath;
+    task.verificationBaseline = await captureBaseline(
+      workspace.worktreePath,
+      task.issueNumber
+    );
 
     console.log('Worktree prepared:', workspace);
 
@@ -171,25 +179,13 @@ The runner handles Git and GitHub operations.
       throw new Error('Agent created unexpected commits');
     }
 
-    const outsideChanges = await runGit(
-      [
-        'status',
-        '--porcelain',
-        '--untracked-files=all',
-        '--',
-        '.',
-        ':(exclude)app/**'
-      ],
-      workspace.worktreePath
-    );
-
-    if (outsideChanges) {
-      throw new Error(
-        'Unexpected changes outside app/'
-      );
-    }
-
     if (agentResponse.status === 'question') {
+      const outsideChanges = await runGit(
+        ['status', '--porcelain', '--untracked-files=all', '--', '.', ':(exclude)app/**'],
+        workspace.worktreePath
+      );
+      if (outsideChanges) throw new Error('Unexpected changes outside app/');
+
       task.status = 'waiting_for_you';
       task.question = agentResponse.question;
 
@@ -213,6 +209,11 @@ The runner handles Git and GitHub operations.
     }
 
     if (agentResponse.status === 'stuck') {
+      const outsideChanges = await runGit(
+        ['status', '--porcelain', '--untracked-files=all', '--', '.', ':(exclude)app/**'],
+        workspace.worktreePath
+      );
+      if (outsideChanges) throw new Error('Unexpected changes outside app/');
       throw new Error(
         agentResponse.summary || 'Agent is stuck'
       );
@@ -222,9 +223,20 @@ The runner handles Git and GitHub operations.
       throw new Error('Unexpected agent status');
     }
 
+    task.verification = await verifyChanges({
+      issueNumber: task.issueNumber,
+      worktreePath: workspace.worktreePath,
+      baseline: task.verificationBaseline
+    });
+    delete task.verificationBaseline;
+    if (!task.verification.passed) {
+      throw new Error(`Independent verification failed: ${task.verification.violations.join('; ')}`);
+    }
+
     const gitResult = await commitAndPush(
       task.issueNumber,
-      workspace.worktreePath
+      workspace.worktreePath,
+      task.verification
     );
 
     task.gitResult = gitResult;
@@ -263,6 +275,7 @@ The runner handles Git and GitHub operations.
     console.error('Task stuck:', task.error);
 
   } finally {
+    delete task.verificationBaseline;
     task.finishedAt = new Date().toISOString();
     activeTask = null;
 
