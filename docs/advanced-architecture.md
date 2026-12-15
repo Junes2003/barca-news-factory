@@ -12,18 +12,19 @@ flowchart TD
     R <-->|App-filer og ændringer| A
     M <--> Q[Ollama / Qwen3 på værten]
     R <-->|Testresultat| T[Separat testcontainer uden netværk]
-    R -->|Beståede tests: push og PR| G
+    R -->|Godkendte ændringer og beståede tests: push og PR| G
 ```
 
 ## Hvordan fungerer det?
 
 - n8n sender den godkendte opgave til runneren.
 - Agenten ændrer kun en kopi af app-filerne og bruger Qwen3 gennem modelgatewayen.
-- Runneren kontrollerer ændringerne og kører tests i en separat container.
+- Agenten kontrollerer, om filerne faktisk er ændret, før den accepterer done.
+- Runneren kontrollerer selv ændringerne og kører tests i en separat container.
 - Agenten har ikke adgang til GitHub-tokenet. Jeg godkender og merger selv PR'en.
 
 ## Status
 
-28 automatiske tests er bestået. Den fulde kørsel af [issue #44](https://github.com/Junes2003/barca-news-factory/issues/44) er endnu ikke bekræftet. Lokal AI er langsom, fejlede worktrees og containere efter nedbrud kan kræve manuel oprydning, og Flagged-label mangler.
+28 automatiske regressionstests er bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom Flagged-label og merge af Advanced-koden.
 
-[Tidligere Basic B-arkitektur](architecture.md)
+[Evaluering af Docker-isolation](advanced-isolation-evaluation.md) · [Tidligere Basic B-arkitektur](architecture.md)
