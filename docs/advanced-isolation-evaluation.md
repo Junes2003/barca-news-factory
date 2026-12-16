@@ -44,7 +44,7 @@ Ved manuel gennemgang opdagede jeg dog et dubletlink i footeren. PR #47 blev luk
 
 Den nye, mere præcise opgave gennemførte efter cirka 21 minutter. Runneren oprettede automatisk [PR #49](https://github.com/Junes2003/barca-news-factory/pull/49) med 6/6 beståede uafhængige app-tests og ingen ændringer i eksisterende tests eller .github. Kodegennemgangen bekræftede, at headeren fik `id="top"`, og det ene eksisterende Back to top-link blev ændret til `href="#top"`. Ingen andre filer blev ændret. PR'en blev merget efter godkendelse. En særskilt visuel browsertest er ikke dokumenteret her.
 
-Dette er den femte gennemførte app-opgave. Advanced-runnerens kode afventer fortsat merge til main.
+Dette er den femte gennemførte app-opgave. Advanced-runneren blev derefter testet igen efter synkronisering med main: **28/28 bestod, 0 fejl** (30,6 sekunder). Koden blev merget via [PR #50](https://github.com/Junes2003/barca-news-factory/pull/50).
 
 ## Begrænsninger
 
@@ -58,4 +58,4 @@ Jeg testede kontrollen på [PR #46](https://github.com/Junes2003/barca-news-fact
 
 [Screenshot](images/advanced-flagged-test.png)
 
-PR-kontrollen blev kørt direkte fra PowerShell; den fulde n8n-integration mangler at blive afprøvet. Advanced-koden er endnu ikke merget til main.
+PR-kontrollen blev kørt direkte fra PowerShell; den fulde n8n-integration mangler at blive afprøvet. Advanced-koden er merget til main via PR #50.
