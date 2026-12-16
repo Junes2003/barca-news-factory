@@ -28,7 +28,15 @@ Jeg tilføjede `replace_text`, så agenten kan ændre en lille del af en eksiste
 
 Efter ændringen genbyggede jeg Docker-imaget. Agentens egne tests bestod, herunder tekstudskiftning, afvisning af ugyldige ændringer, stioverskridelse og symlinks. Runnerens regressionstests bestod også: **28/28, 0 fejl**.
 
-Jeg startede issue #45 igen gennem n8n med den opdaterede agent. Formålet er at undersøge, om mindre redigeringer reducerer køretid og kontekstforbrug. Resultatet af den nye end-to-end-kørsel afventer stadig.
+Jeg startede issue #45 igen gennem n8n med den opdaterede agent. Formålet er at undersøge, om mindre redigeringer reducerer køretid og kontekstforbrug. Forsøget stoppede ved kontekstgrænsen efter cirka 12 minutter. Jeg tilføjede derefter afgrænset samtalehistorik, som bevarer opgaveinstruktionerne og komplette nyere værktøjskald, men fjerner ældre historik og begrænser store værktøjsresultater. Docker-agentens nye test bestod, og runnerens 28 tests bestod igen.
+
+### Gennemført Advanced-flow
+
+Den næste kørsel gennemførte på cirka 14 minutter. Agenten ændrede `app/index.html`, de seks uafhængige app-tests bestod, og runneren oprettede automatisk [PR #47](https://github.com/Junes2003/barca-news-factory/pull/47). Ingen beskyttede filer blev ændret.
+
+Ved manuel gennemgang opdagede jeg dog et dubletlink i footeren. PR #47 blev lukket uden merge: de generelle tests havde ikke fanget denne fejl. Den femte app-opgave er derfor endnu ikke godkendt. [Issue #48](https://github.com/Junes2003/barca-news-factory/issues/48) beskriver en konkret forbedring af det eksisterende link.
+
+[Screenshot af gennemførelsen](images/advanced-isolation-completed.png) · [Screenshot af verifikationen](images/advanced-isolation-verification.png)
 
 [Issue #45](https://github.com/Junes2003/barca-news-factory/issues/45)
 
