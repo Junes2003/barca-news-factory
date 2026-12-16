@@ -22,6 +22,14 @@ Jeg tilføjede derefter en kontrol af filernes indhold (SHA-256) i agenten. Hvis
 
 Ved andet forsøg stoppede agenten med HTTP 502. Ollama-loggen viste HTTP 500 efter præcis 10 minutter. Ingen PR blev oprettet.
 
+### Nyt redigeringsværktøj – 16. december 2026
+
+Jeg tilføjede `replace_text`, så agenten kan ændre en lille del af en eksisterende fil uden at skrive hele filen igen. Værktøjet kræver, at den gamle tekst findes præcis én gang. Det afviser manglende eller tvetydige tekstmatches og ændringer uden effekt. Det bruger de eksisterende læse- og skrivekontroller, så arbejdsområdets sikkerhedsgrænser bevares.
+
+Efter ændringen genbyggede jeg Docker-imaget. Agentens egne tests bestod, herunder tekstudskiftning, afvisning af ugyldige ændringer, stioverskridelse og symlinks. Runnerens regressionstests bestod også: **28/28, 0 fejl**.
+
+Jeg startede issue #45 igen gennem n8n med den opdaterede agent. Formålet er at undersøge, om mindre redigeringer reducerer køretid og kontekstforbrug. Resultatet af den nye end-to-end-kørsel afventer stadig.
+
 [Issue #45](https://github.com/Junes2003/barca-news-factory/issues/45)
 
 ## Begrænsninger
