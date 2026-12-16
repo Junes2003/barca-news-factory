@@ -19,11 +19,11 @@ Ved spørgsmål eller fejl bliver opgaven markeret som Waiting for you eller Stu
 | Basic A | Implementeret og afprøvet |
 | Basic B | Implementeret og afprøvet |
 | Advanced – uafhængig verifikation | Implementeret og testet |
-| Advanced – Docker-isolation | Implementeret lokalt; End-to-end-flow bestået ([PR #49](https://github.com/Junes2003/barca-news-factory/pull/49)); Advanced-runner afventer merge |
-| Flagged-label | Implementeret lokalt; PR-test bestået ([#46](https://github.com/Junes2003/barca-news-factory/pull/46)) |
+| Advanced – Docker-isolation | Implementeret og merget ([PR #50](https://github.com/Junes2003/barca-news-factory/pull/50)); end-to-end-flow bestået på #48 |
+| Flagged-label | Implementeret; separat PR-test bestået ([#46](https://github.com/Junes2003/barca-news-factory/pull/46)) |
 | Gennemførte app-opgaver | 5 af 5 |
 
-Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separat testcontainer. Agenten har nu også `replace_text` til mindre filændringer. Koden til denne ændring er endnu ikke merget til main. Den eksisterende runner på main bruger Codex CLI.
+Runneren på `main` bruger nu en lokal Qwen3-agent i Docker, en begrænset modelgateway og en separat testcontainer. Agenten understøtter `replace_text` og afgrænset samtalehistorik. De 28 regressionstests bestod efter synkronisering med main. Den fulde Flagged-integration gennem n8n er ikke afprøvet.
 
 ## App-opgaver
 
@@ -56,7 +56,8 @@ Sorteringsopgaven [#44](https://github.com/Junes2003/barca-news-factory/issues/4
 For at køre factoryen på main:
 
 1. Følg [workflowvejledningen](factory/workflows/README.md) for at importere og konfigurere n8n.
-2. Følg [runnervejledningen](factory/runner/README.md) for at starte runneren.
-3. Opret et issue og godkend specifikationen.
+2. Klargør lokal Ollama, modelgateway og Docker-agent efter [isolationsvejledningen](factory/isolation/README.md).
+3. Følg [runnervejledningen](factory/runner/README.md) for at starte runneren.
+4. Opret et issue og godkend specifikationen.
 
 Tokens og credentials skal holdes lokalt og må ikke lægges på GitHub.
