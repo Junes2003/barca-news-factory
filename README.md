@@ -19,9 +19,9 @@ Ved spørgsmål eller fejl bliver opgaven markeret som Waiting for you eller Stu
 | Basic A | Implementeret og afprøvet |
 | Basic B | Implementeret og afprøvet |
 | Advanced – uafhængig verifikation | Implementeret og testet |
-| Advanced – Docker-isolation | Implementeret lokalt; Teknisk end-to-end-flow bestået ([PR #47](https://github.com/Junes2003/barca-news-factory/pull/47)); manuel QA afviste dubletlink |
+| Advanced – Docker-isolation | Implementeret lokalt; End-to-end-flow bestået ([PR #49](https://github.com/Junes2003/barca-news-factory/pull/49)); Advanced-runner afventer merge |
 | Flagged-label | Implementeret lokalt; PR-test bestået ([#46](https://github.com/Junes2003/barca-news-factory/pull/46)) |
-| Gennemførte app-opgaver | 4 af 5 |
+| Gennemførte app-opgaver | 5 af 5 |
 
 Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separat testcontainer. Agenten har nu også `replace_text` til mindre filændringer. Koden til denne ændring er endnu ikke merget til main. Den eksisterende runner på main bruger Codex CLI.
 
@@ -34,7 +34,7 @@ Den lokale Advanced-branch bruger en begrænset Qwen3-agent i Docker og en separ
 | [#26](https://github.com/Junes2003/barca-news-factory/issues/26) | Kategorifilter | [PR #27](https://github.com/Junes2003/barca-news-factory/pull/27) |
 | [#33](https://github.com/Junes2003/barca-news-factory/issues/33) | Søgning | [PR #34](https://github.com/Junes2003/barca-news-factory/pull/34) |
 | [#45](https://github.com/Junes2003/barca-news-factory/issues/45) | Back to top | Automatisk PR #47 oprettet, afvist ved manuel QA |
-| [#48](https://github.com/Junes2003/barca-news-factory/issues/48) | Ret eksisterende Back to top-link | Afventer |
+| [#48](https://github.com/Junes2003/barca-news-factory/issues/48) | Ret eksisterende Back to top-link | [PR #49](https://github.com/Junes2003/barca-news-factory/pull/49) – merget |
 
 Sorteringsopgaven [#44](https://github.com/Junes2003/barca-news-factory/issues/44) blev lukket uden implementering og bruges i evalueringen.
 
