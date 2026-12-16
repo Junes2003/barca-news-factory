@@ -8,7 +8,7 @@
 | Basic A – Workflow 03: PR-status | Implementeret; manuelle test beskrevet |
 | Basic B – lokal runner, polling, spørgsmål og timeout | Implementeret og integreret; testissues #31, #33, #35, #37 og #38 er registreret i [testoversigten](basic-b-evaluation.md) |
 | Advanced – uafhængig verifikation | Implementeret og integrationstestet på issues #40 og #41; se [evalueringen](advanced-verification-evaluation.md) |
-| Docker-isolation og netværksbegrænsning | Implementeret lokalt; end-to-end-test bestået på #48; Advanced-kode afventer merge |
+| Docker-isolation og netværksbegrænsning | Implementeret og merget via [PR #50](https://github.com/Junes2003/barca-news-factory/pull/50); end-to-end-test bestået på #48; 28/28 regressionstests |
 | Fem app-issues fra start til PR | 5 af 5 gennemført: #2, #5, #26, #33 og #48. Se README for PR-links. |
 | Kort rapport og mundtlig demo | Planlagt |
 
