@@ -26,6 +26,6 @@ flowchart TD
 
 ## Status
 
-28 automatiske regressionstests er bestået efter tilføjelsen af `replace_text`. Agentens separate Docker-tests af værktøjet og adgangsbegrænsningerne er også bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom merge af Advanced-koden. Flagged er implementeret lokalt, og PR-kontrollen er testet på [#46](https://github.com/Junes2003/barca-news-factory/pull/46).
+28 automatiske regressionstests er bestået efter tilføjelsen af `replace_text`. Agentens separate Docker-tests af værktøjet, afgrænset samtalehistorik og adgangsbegrænsningerne er også bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. Docker-agenten gennemførte senere det tekniske flow på #45 og oprettede PR #47 med seks beståede app-tests. Manuel QA afviste dog et dubletlink, og PR'en blev lukket uden merge. Næste forsøg er #48. Advanced-koden er endnu ikke merget. Flagged er implementeret lokalt, og PR-kontrollen er testet på [#46](https://github.com/Junes2003/barca-news-factory/pull/46).
 
 [Evaluering af Docker-isolation](advanced-isolation-evaluation.md) · [Tidligere Basic B-arkitektur](architecture.md)
