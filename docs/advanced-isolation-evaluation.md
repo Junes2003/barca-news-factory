@@ -34,11 +34,17 @@ Jeg startede issue #45 igen gennem n8n med den opdaterede agent. Formålet er at
 
 Den næste kørsel gennemførte på cirka 14 minutter. Agenten ændrede `app/index.html`, de seks uafhængige app-tests bestod, og runneren oprettede automatisk [PR #47](https://github.com/Junes2003/barca-news-factory/pull/47). Ingen beskyttede filer blev ændret.
 
-Ved manuel gennemgang opdagede jeg dog et dubletlink i footeren. PR #47 blev lukket uden merge: de generelle tests havde ikke fanget denne fejl. Den femte app-opgave er derfor endnu ikke godkendt. [Issue #48](https://github.com/Junes2003/barca-news-factory/issues/48) beskriver en konkret forbedring af det eksisterende link.
+Ved manuel gennemgang opdagede jeg dog et dubletlink i footeren. PR #47 blev lukket uden merge: de generelle tests havde ikke fanget denne fejl. Den femte app-opgave var derfor endnu ikke godkendt. [Issue #48](https://github.com/Junes2003/barca-news-factory/issues/48) beskriver en konkret forbedring af det eksisterende link.
 
 [Screenshot af gennemførelsen](images/advanced-isolation-completed.png) · [Screenshot af verifikationen](images/advanced-isolation-verification.png)
 
 [Issue #45](https://github.com/Junes2003/barca-news-factory/issues/45)
+
+## Issue #48 – Godkendt ændring
+
+Den nye, mere præcise opgave gennemførte efter cirka 21 minutter. Runneren oprettede automatisk [PR #49](https://github.com/Junes2003/barca-news-factory/pull/49) med 6/6 beståede uafhængige app-tests og ingen ændringer i eksisterende tests eller .github. Kodegennemgangen bekræftede, at headeren fik `id="top"`, og det ene eksisterende Back to top-link blev ændret til `href="#top"`. Ingen andre filer blev ændret. PR'en blev merget efter godkendelse. En særskilt visuel browsertest er ikke dokumenteret her.
+
+Dette er den femte gennemførte app-opgave. Advanced-runnerens kode afventer fortsat merge til main.
 
 ## Begrænsninger
 
