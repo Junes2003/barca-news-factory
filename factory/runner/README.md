@@ -8,7 +8,7 @@ host-based agent execution.
 
 ## Requirements and startup
 
-The host needs Node.js 20.6 or newer, Git, GitHub CLI, PowerShell, and Docker
+The host needs Node.js 22 or newer, Git, GitHub CLI, PowerShell, and Docker
 Desktop. Ollama must already have `barca-qwen3:latest` installed. Build and
 start the gateway and agent image from the repository root:
 
@@ -23,7 +23,7 @@ Install runner dependencies and create the local environment file:
 ```powershell
 cd factory/runner
 npm ci
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Set `RUNNER_API_TOKEN` to a random 64-character hexadecimal value and retain
@@ -49,10 +49,10 @@ rejected.
 
 The agent container has the existing resource limits, read-only root, no
 credentials, and a single `/workspace` bind. It uses only `list_files`,
-`read_file`, `write_file`, and `finish_task`; it has no shell or Git tool and
+`read_file`, `write_file`, `replace_text`, and `finish_task`; it has no shell or Git tool and
 is attached only to `barca-agent-isolated`. The runner accepts at most 24 tool
-calls, 48,000 characters of accumulated context, and the remaining time until
-the 30-minute task deadline. The tool set cannot delete files or create new
+calls, a bounded context of up to 48,000 characters, and the remaining time until
+the 30-minute task deadline. Older complete tool-call/result pairs are pruned and large results are capped while retaining the task instructions. The tool set cannot delete files or create new
 directories; the runner rejects either result if it appears in the returned
 workspace.
 
@@ -88,14 +88,7 @@ cleanup, and fail-closed behavior. It does not call the model or modify GitHub.
 The application test suite is exercised by the disposable Docker verification
 path.
 
-Latest run on this branch: the agent image built successfully and `npm test`
-passed all 28 runner tests. The suite also built and ran the application tests
-inside disposable Docker containers; both the passing candidate and expected
-failing candidate were classified correctly. No model call was made for this
-verification, and no issue was sent through the HTTP API or GitHub flow. The
-previous local Qwen tool-call acceptance remains the model communication
-evidence; this integration change was validated with safe runner tests and
-Docker/gateway preflight rather than another inference run.
+Final local regression run after synchronizing with main: all 28 runner tests passed (0 failures), including Docker-backed application verification. End-to-end issue #48 completed through n8n, generated PR #49 with six passing trusted application tests, and was merged after review. The previous PR #47 was rejected during manual QA because it introduced a duplicate link. The Advanced implementation was merged in PR #50. The post-sync regression run did not call the model.
 
 The issue worktree is retained after task failure for inspection. The runner's
 task status is in memory and is lost on restart; multiple runner processes do
