@@ -2,8 +2,8 @@ const express = require('express');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const { runCodex } = require('./codex-service');
-const { createOrReusePR } = require('./github-service');
+const { runIsolatedAgent } = require('./isolated-agent-service');
+const { createOrReusePR, flagProtectedChanges } = require('./github-service');
 const {
   captureBaseline,
   verifyChanges
@@ -117,11 +117,10 @@ ${task.specification}
 
 Rules:
 - Only modify application files inside app/.
-- Do not modify factory workflows or existing tests.
-- Do not run git commit or git push.
-- Do not create branches or pull requests.
-- Do not merge anything.
-- Verify your implementation.
+- The workspace contains application files only. Use only list_files, read_file, write_file, replace_text, and finish_task. Prefer replace_text for small edits.
+- Do not create or modify tests, credentials, metadata, or files outside the application.
+- No shell, Git, internet, or host runner tools are available.
+- Verify changed files with read_file before finishing.
 
 Return a structured response:
 - Use "done" if the implementation is completed.
@@ -138,16 +137,18 @@ If requirements are unclear, ask before modifying files.
 The runner handles Git and GitHub operations.
 `;
 
-    console.log(
-      `Starting Codex for issue #${task.issueNumber}: timeout=${TASK_TIMEOUT_MS} ms`
-    );
+    const deadlineAt = Date.parse(task.startedAt) + TASK_TIMEOUT_MS;
+    const remainingTaskMs = deadlineAt - Date.now();
+    if (remainingTaskMs <= 0) throw new Error('Task deadline expired before agent start');
+    console.log(`Starting isolated local agent for issue #${task.issueNumber}: remaining=${remainingTaskMs} ms`);
 
-    const result = await runCodex(
+    const result = await runIsolatedAgent({
+      issueNumber: task.issueNumber,
       prompt,
-      workspace.worktreePath,
-      'workspace-write',
-      TASK_TIMEOUT_MS
-    );
+      worktreePath: workspace.worktreePath,
+      timeoutMs: remainingTaskMs,
+      deadlineAt
+    });
 
     task.result = result;
 
@@ -155,14 +156,14 @@ The runner handles Git and GitHub operations.
       task.timedOut = true;
 
       throw new Error(
-        result.error || 'Codex execution timed out'
+        result.error || 'Isolated local agent execution timed out'
       );
     }
 
     if (!result.success) {
       throw new Error(
         result.error ||
-        `Codex failed with exit code ${result.exitCode}`
+        `Isolated local agent failed with exit code ${result.exitCode}`
       );
     }
 
@@ -229,6 +230,32 @@ The runner handles Git and GitHub operations.
       baseline: task.verificationBaseline
     });
     delete task.verificationBaseline;
+    const protectedFiles = [
+      ...new Set([
+        ...task.verification.existingTestsChanged,
+        ...task.verification.githubChanges
+      ])
+    ];
+
+    if (protectedFiles.length > 0) {
+      task.flagged = true;
+
+      try {
+        task.flagResult = await flagProtectedChanges(
+          task.issueNumber,
+          protectedFiles,
+          repoPath
+        );
+      } catch (error) {
+        task.flagError = error.message;
+        console.error('GitHub flagging failed:', error.message);
+      }
+
+      throw new Error(
+        'Protected files changed. Manual review required.'
+      );
+    }
+
     if (!task.verification.passed) {
       throw new Error(`Independent verification failed: ${task.verification.violations.join('; ')}`);
     }
@@ -262,6 +289,23 @@ The runner handles Git and GitHub operations.
   } catch (error) {
     task.status = 'stuck';
     task.error = error.message;
+
+    if (!task.flagged &&
+        Array.isArray(error.protectedFiles) &&
+        error.protectedFiles.length > 0) {
+      task.flagged = true;
+
+      try {
+        task.flagResult = await flagProtectedChanges(
+          task.issueNumber,
+          error.protectedFiles,
+          repoPath
+        );
+      } catch (flagError) {
+        task.flagError = flagError.message;
+        console.error('GitHub flagging failed:', flagError.message);
+      }
+    }
 
     if (workspace) {
       task.worktreeRetained = true;

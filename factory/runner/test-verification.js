@@ -10,13 +10,13 @@ const {
   verifyChanges,
   listChanges,
   inspectChanges,
-  createVerificationEnvironment,
   assertVerified,
   assertCurrentContentFingerprint
 } = require('./verification-service');
 const { commitAndPush } = require('./git-service');
 const { assertStagedMatchesVerification } = require('./git-service');
 const { createOrReusePR } = require('./github-service');
+const { buildVerificationRunArgs } = require('./docker-verification');
 const sourceApp = path.resolve(__dirname, '../../app');
 const issueNumber = 42;
 
@@ -136,14 +136,12 @@ test('rejects changes under .github/', async () => {
   }
 });
 
-test('minimal verifier environment excludes runner credentials and Node overrides', () => {
-  const environment = createVerificationEnvironment({
-    PATH: 'safe-path', SystemRoot: 'windows', TEMP: 'temp',
-    RUNNER_API_TOKEN: 'secret', GITHUB_TOKEN: 'secret', GH_TOKEN: 'secret',
-    N8N_API_KEY: 'secret', NODE_OPTIONS: '--require attacker.js',
-    HOME: 'private-home'
-  });
-  assert.deepEqual(environment, { PATH: 'safe-path', SystemRoot: 'windows', TEMP: 'temp' });
+test('verification container has no network, credentials, or writable host mounts', () => {
+  const args = buildVerificationRunArgs('verification:test', 'verification-container');
+  assert.equal(args[args.indexOf('--network') + 1], 'none');
+  assert.ok(args.includes('--read-only'));
+  assert.ok(!args.includes('--mount'));
+  assert.ok(!args.includes('--env'));
 });
 
 test('reports staged changes', async () => {

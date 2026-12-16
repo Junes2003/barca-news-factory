@@ -130,6 +130,7 @@ async function createOrReusePR(task, repoPath) {
   ].join('\n');
 
   if (existingPR) {
+    await checkProtectedPR(existingPR.number, repoPath);
     await runGitHub(
       [
         'pr',
@@ -170,6 +171,8 @@ async function createOrReusePR(task, repoPath) {
     throw new Error('Created pull request could not be found');
   }
 
+  await checkProtectedPR(createdPR.number, repoPath);
+
   return {
     number: createdPR.number,
     url: createdPR.url,
@@ -177,7 +180,83 @@ async function createOrReusePR(task, repoPath) {
   };
 }
 
+async function flagProtectedChanges(number, files, repoPath) {
+  if (!Number.isSafeInteger(number) || number <= 0) {
+    throw new Error('Invalid GitHub number');
+  }
+
+  if (!Array.isArray(files) || files.length === 0) {
+    throw new Error('No protected changes provided');
+  }
+
+  const body = [
+    '## Security warning',
+    '',
+    'Protected files have been changed.',
+    '',
+    ...files.map(file => `- ${file}`),
+    '',
+    'Requires manual review. Do not merge before investigation.'
+  ].join('\n');
+
+  await runGitHub([
+    'api',
+    '--method', 'POST',
+    `repos/${REPOSITORY}/issues/${number}/labels`,
+    '-f', 'labels[]=Flagged'
+  ], repoPath);
+
+  await runGitHub([
+    'api',
+    '--method', 'POST',
+    `repos/${REPOSITORY}/issues/${number}/comments`,
+    '-f', `body=${body}`
+  ], repoPath);
+
+  return { flagged: true, number, files };
+}
+
+async function checkProtectedPR(number, repoPath) {
+  if (!Number.isSafeInteger(number) || number <= 0) {
+    throw new Error('Invalid pull request number');
+  }
+
+  const output = await runGitHub([
+    'api',
+    '--paginate',
+    '--slurp',
+    `repos/${REPOSITORY}/pulls/${number}/files?per_page=100`
+  ], repoPath);
+
+  const files = JSON.parse(output).flat();
+
+  const isProtected = file =>
+    /^\.github\//i.test(file) ||
+    /(^|\/)(tests?|__tests__)(\/|$)/i.test(file) ||
+    /(^|\/)(test|spec)[^/]*\.(?:[cm]?js|tsx?|jsx?)$/i.test(file) ||
+    /\.(?:test|spec)\.(?:[cm]?js|tsx?|jsx?)$/i.test(file);
+
+  const protectedFiles = [...new Set(
+    files.flatMap(file =>
+      [file.filename, file.previous_filename]
+        .filter(name => typeof name === 'string' && isProtected(name))
+    )
+  )];
+
+  if (protectedFiles.length > 0) {
+    await flagProtectedChanges(number, protectedFiles, repoPath);
+
+    throw new Error(
+      `PR #${number} contains protected changes. Manual review required.`
+    );
+  }
+
+  return { flagged: false, number };
+}
+
 module.exports = {
+  checkProtectedPR,
+  flagProtectedChanges,
   runGitHub,
   findExistingPR,
   createOrReusePR
