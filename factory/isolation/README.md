@@ -9,8 +9,19 @@ its only host bind is one validated task directory at `/workspace`.
 
 Run from the repository root in PowerShell. The local Ollama service must
 already have `barca-qwen3:latest` installed and be reachable by Docker Desktop
-at `host.docker.internal:11434`. Do not run `ollama pull` as part of this
-setup.
+at `host.docker.internal:11434`. On a fresh machine, explicitly install and configure the local model once (the running factory does not pull models):
+
+```powershell
+ollama pull qwen3:8b
+@"
+FROM qwen3:8b
+PARAMETER num_ctx 16384
+"@ | Set-Content -Encoding ascii "$env:TEMP\Modelfile-barca-qwen3"
+ollama create barca-qwen3 -f "$env:TEMP\Modelfile-barca-qwen3"
+ollama list
+```
+
+This downloads a local model and requires sufficient disk space and RAM/VRAM.
 
 ```powershell
 docker build --tag barca-local-agent:1 --file factory/isolation/Dockerfile factory/isolation
@@ -30,12 +41,12 @@ powershell -ExecutionPolicy Bypass -File factory/isolation/run-agent.ps1 -TaskDi
 repository and home roots, Git metadata, symlinks, junctions, and any reparse
 point in the task tree. The controlled task root is ignored by Git.
 
-The agent exposes only `list_files`, `read_file`, `write_file`, and
+The agent exposes only `list_files`, `read_file`, `write_file`, `replace_text`, and
 `finish_task`. File paths must be relative to `/workspace`; path traversal,
 absolute paths, symlinks, non-regular files, and files over 256 KiB are denied.
 It has no shell, Git, or general network tool. Production runner tasks allow
 24 tool calls, up to the runner's 30-minute task deadline, 48,000 characters
-of accumulated context, and 256 KiB per file. Its final `finish_task` call
+of bounded context, and 256 KiB per file. The agent retains task instructions, prunes older complete tool-call/result pairs, and caps large tool results. Its final `finish_task` call
 returns the `done`, `question`, or `stuck` response with `summary`, `question`,
 and `tests` fields.
 
@@ -96,7 +107,7 @@ response schema. It retains its task directory for inspection.
   without administrator privilege.
 - Agent tool tests in Docker: passed list/read, create/edit, traversal and
   absolute-path denial, unknown-tool denial, finish response schema, and
-  symlink file/directory denial. These ran in the Linux container, where the
+  symlink file/directory denial, precise text replacement, and bounded history. These ran in the Linux container, where the
   symlink fixtures were available.
 - Local-agent Docker acceptance: passed using the existing gateway and
   `barca-qwen3:latest`. Model-generated tool calls edited `edit-me.js` to
@@ -114,6 +125,8 @@ response schema. It retains its task directory for inspection.
   actual Docker task succeeded; avoid repeating expensive model tests unless
   the agent or model protocol changes. API-only function-call checks are not a
   substitute for the Docker acceptance test.
+
+- Production end-to-end issue #48 completed through n8n with PR #49 and six passing trusted application tests. All 28 runner regression tests passed after synchronization with main. The Advanced implementation was merged in PR #50.
 
 The gateway process can reach the host Ollama endpoint and, as a member of the
 standard bridge, may have general outbound network reachability. The agent has
