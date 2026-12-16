@@ -19,12 +19,13 @@ flowchart TD
 
 - n8n sender den godkendte opgave til runneren.
 - Agenten ændrer kun en kopi af app-filerne og bruger Qwen3 gennem modelgatewayen.
+- Agenten kan bruge `replace_text` til små, præcise ændringer frem for at omskrive hele filer. Værktøjet kræver ét entydigt tekstmatch og bruger de eksisterende filkontroller.
 - Agenten kontrollerer, om filerne faktisk er ændret, før den accepterer done.
 - Runneren kontrollerer selv ændringerne og kører tests i en separat container.
 - Agenten har ikke adgang til GitHub-tokenet. Jeg godkender og merger selv PR'en.
 
 ## Status
 
-28 automatiske regressionstests er bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom merge af Advanced-koden. Flagged er implementeret lokalt, og PR-kontrollen er testet på [#46](https://github.com/Junes2003/barca-news-factory/pull/46).
+28 automatiske regressionstests er bestået efter tilføjelsen af `replace_text`. Agentens separate Docker-tests af værktøjet og adgangsbegrænsningerne er også bestået. Issue #45 viste, at runneren afviser et resultat uden kodeændringer, selv når alle seks app-tests består. En vellykket fuld kørsel med Docker-agenten mangler stadig, ligesom merge af Advanced-koden. Flagged er implementeret lokalt, og PR-kontrollen er testet på [#46](https://github.com/Junes2003/barca-news-factory/pull/46).
 
 [Evaluering af Docker-isolation](advanced-isolation-evaluation.md) · [Tidligere Basic B-arkitektur](architecture.md)
