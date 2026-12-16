@@ -1,22 +1,11 @@
-const { execFile, spawn } = require('node:child_process');
+const { execFile } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
+const { runDockerVerification } = require('./docker-verification');
 
 const VERIFICATION_TIMEOUT_MS = 2 * 60 * 1000;
-const TRUSTED_TEST_RUNNER = path.resolve(__dirname, '../verification/run-tests.js');
 const verifiedResults = new WeakSet();
-
-function createVerificationEnvironment(source = process.env) {
-  const allowedVariables = [
-    'PATH', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP', 'PATHEXT', 'COMSPEC'
-  ];
-  return Object.fromEntries(
-    Object.entries(source).filter(([key]) =>
-      allowedVariables.includes(key.toUpperCase())
-    )
-  );
-}
 
 function assertVerified(result, issueNumber, worktreePath) {
   const expectedPath = path.resolve(worktreePath);
@@ -168,37 +157,7 @@ function inspectChanges(changes, baseline) {
 }
 
 function runTrustedTests(appDir, timeoutMs = VERIFICATION_TIMEOUT_MS) {
-  return new Promise(resolve => {
-    const child = spawn(process.execPath, [TRUSTED_TEST_RUNNER, '--app-dir', appDir], {
-      cwd: path.resolve(__dirname, '../..'),
-      windowsHide: true,
-      env: createVerificationEnvironment(),
-      stdio: ['ignore', 'pipe', 'pipe']
-    });
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
-    child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill();
-    }, timeoutMs);
-    child.on('error', error => {
-      clearTimeout(timer);
-      resolve({ passed: false, timedOut, exitCode: null, output: `${stdout}${stderr}${error.message}` });
-    });
-    child.on('close', (exitCode, signal) => {
-      clearTimeout(timer);
-      resolve({
-        passed: exitCode === 0 && !timedOut,
-        timedOut,
-        exitCode,
-        signal,
-        output: `${stdout}${stderr}`.trim().slice(-30000)
-      });
-    });
-  });
+  return runDockerVerification(appDir, timeoutMs);
 }
 
 async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = VERIFICATION_TIMEOUT_MS, trustedTestRunner = runTrustedTests }) {
@@ -268,7 +227,6 @@ async function verifyChanges({ issueNumber, worktreePath, baseline, timeoutMs = 
 
 module.exports = {
   VERIFICATION_TIMEOUT_MS,
-  createVerificationEnvironment,
   assertVerified,
   assertCurrentVerification,
   assertCurrentContentFingerprint,
