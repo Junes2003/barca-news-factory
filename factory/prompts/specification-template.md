@@ -1,23 +1,25 @@
-# Task specification template
+# Specifikationsskabelon
+
+Afsnitsnavnene er på engelsk, så de svarer til AI-prompten og specifikationerne i n8n.
 
 ## Goal
-What should change?
+Hvad skal ændres?
 
 ## Motivation
-Why is the change useful?
+Hvorfor er ændringen nyttig?
 
 ## Scope
-What should be built? Include relevant files or components and exclusions.
+Hvad skal bygges? Angiv relevante filer eller komponenter, og hvad der ikke er en del af opgaven.
 
 ## Dependencies and constraints
-Prerequisite issue numbers, security constraints, technology constraints and assumptions.
+Angiv de issues, der skal være gennemført først, sikkerhedskrav, tekniske begrænsninger og antagelser.
 
 ## Acceptance criteria
-- Observable, individually checkable outcomes.
-- Include relevant edge cases and expected behavior.
+- Konkrete resultater, som kan kontrolleres hver for sig.
+- Medtag relevante grænsetilfælde og forventet adfærd.
 
 ## Verification
-Commands or manual steps to verify acceptance criteria. Identify tests that need adding.
+Kommandoer eller manuelle trin til at kontrollere acceptkriterierne. Angiv eventuelle tests, der skal tilføjes.
 
 ## Open questions
-Questions that require the owner's decision. Use "None" when there are no material questions.
+Spørgsmål, som kræver en beslutning fra ejeren. Brug "None", hvis der ikke er væsentlige uafklarede spørgsmål.
