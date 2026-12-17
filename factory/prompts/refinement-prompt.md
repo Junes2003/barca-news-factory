@@ -1,6 +1,6 @@
-# AI refinement prompts
+# AI-prompts til raffinering
 
-These are the actual prompt expressions exported from [Workflow 01](../workflows/01-refine-task.json). n8n resolves the expressions at runtime. Both prompts use the same seven-section specification template. The model proposes requirements; only the owner approves them.
+Her er de faktiske prompts fra [Workflow 01](../workflows/01-refine-task.json). n8n indsætter værdierne i udtrykkene under kørsel. Begge prompts bruger den samme specifikationsskabelon med syv afsnit. Modellen foreslår krav, men kun ejeren kan godkende dem. Selve prompts er bevaret på engelsk, så de svarer til workflowet.
 
 ## AI Refinement
 
